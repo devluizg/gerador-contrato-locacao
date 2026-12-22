@@ -1,0 +1,18 @@
+{% extends "pdf/base_pdf.html" %}
+{% from "pdf/contract.html" import render_contract with context %}
+{% from "pdf/inspection.html" import render_inspection with context %}
+{% from "pdf/receipt.html" import render_receipt with context %}
+
+{% block title %}Pacote Completo de Locação Residencial{% endblock %}
+
+{% block content %}
+{{ render_contract(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, iptu_responsavel_upper, multa_atraso_br, juros_mora_br, garantia, vistoria, prazo_meses_extenso, multa_rescisao_texto, aluguel_brl, aluguel_extenso, condominio_brl, iptu_brl, total_mensal_brl, total_mensal_extenso, caucao_brl, caucao_extenso, titulo_brl, titulo_extenso, multa_rescisao_brl, data_inicio_br, data_inicio_extenso, data_fim_br, data_fim_extenso, data_assinatura_extenso, clausulas_extras_list) }}
+
+<div class="doc-break"></div>
+
+{{ render_inspection(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, vistoria, data_vistoria_br) }}
+
+<div class="doc-break"></div>
+
+{{ render_receipt(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, aluguel_brl, condominio_brl, iptu_brl, has_extra_charges, total_mensal_brl, total_mensal_extenso) }}
+{% endblock %}

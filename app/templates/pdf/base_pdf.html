@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Documento de Locação Residencial{% endblock %}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 18mm 18mm;
+      @bottom-left {
+        content: "Documento gerado via {{ brand_name }}";
+        font-family: "Liberation Serif", Georgia, "Times New Roman", serif;
+        font-size: 7.8pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Liberation Serif", Georgia, "Times New Roman", serif;
+        font-size: 7.8pt;
+        color: #64748b;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Liberation Serif", Georgia, "Times New Roman", serif;
+      font-size: 9.6pt;
+      line-height: 1.42;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      text-align: justify;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 1pt solid #0f172a;
+      padding-bottom: 6pt;
+      margin-bottom: 10pt;
+    }
+
+    h1 {
+      font-size: 12.2pt;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 2.5pt 0;
+      color: #0f172a;
+    }
+
+    .doc-subtitle {
+      font-size: 8.6pt;
+      text-align: center;
+      color: #475569;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 9.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin: 8.5pt 0 3.5pt 0;
+      color: #0f172a;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 4.8pt 0;
+      orphans: 3;
+      widows: 3;
+    }
+
+    .party-box {
+      border: 0.65pt solid #cbd5e1;
+      background-color: #f8fafc;
+      padding: 6.5pt 9pt;
+      margin-bottom: 6.5pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .party-label {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8.5pt;
+      letter-spacing: 0.03em;
+      margin-bottom: 2pt;
+      display: block;
+    }
+
+    .clause {
+      margin-bottom: 5.5pt;
+    }
+
+    .clause-short {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .paragraph-item {
+      margin-left: 10pt;
+    }
+
+    .closing-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-top: 8pt;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 8pt 0;
+      font-size: 8.6pt;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 0.55pt solid #94a3b8;
+      padding: 4pt 6pt;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 7.7pt;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+    }
+
+    /* Compactação controlada do Termo de Vistoria para caber em 1 página A4 */
+    .inspection-doc .doc-header {
+      padding-bottom: 5pt;
+      margin-bottom: 7pt;
+    }
+
+    .inspection-doc h2 {
+      font-size: 9pt;
+      margin: 6pt 0 3pt 0;
+    }
+
+    .inspection-doc p {
+      font-size: 8.8pt;
+      line-height: 1.35;
+      margin-bottom: 4pt;
+    }
+
+    .inspection-doc table {
+      margin: 3.5pt 0 5.5pt 0;
+      font-size: 8.1pt;
+    }
+
+    .inspection-doc th,
+    .inspection-doc td {
+      padding: 2.8pt 5pt;
+      line-height: 1.25;
+    }
+
+    .inspection-doc .signature-section {
+      margin-top: 8pt;
+    }
+
+    .inspection-doc .date-line {
+      margin-bottom: 10pt;
+    }
+
+    .inspection-doc .sig-grid td {
+      padding: 13pt 12pt 2pt 0;
+    }
+
+    .env-cell {
+      font-weight: 700;
+      background-color: #f8fafc;
+    }
+
+    .sub-items {
+      display: block;
+      font-weight: 400;
+      font-size: 7.2pt;
+      color: #475569;
+      margin-top: 1.5pt;
+      line-height: 1.2;
+    }
+
+    .state-cell {
+      font-size: 7.8pt;
+      white-space: nowrap;
+    }
+
+    /* Linhas visíveis para preenchimento à mão */
+    .fill-line {
+      display: inline-block;
+      border-bottom: 0.65pt solid #475569;
+      height: 0.85em;
+      vertical-align: baseline;
+    }
+
+    .fill-xs { width: 18pt; }
+    .fill-sm { width: 32pt; }
+    .fill-md { width: 85pt; }
+    .fill-lg { width: 165pt; }
+    .fill-xl { width: 240pt; }
+
+    .obs-line {
+      border-bottom: 0.6pt solid #94a3b8;
+      height: 13pt;
+      margin-bottom: 3pt;
+    }
+
+    .receipt-box {
+      border: 1.1pt solid #0f172a;
+      padding: 14pt 16pt;
+      margin-top: 8pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .receipt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 0.75pt solid #cbd5e1;
+      padding-bottom: 7pt;
+      margin-bottom: 10pt;
+    }
+
+    .receipt-ref {
+      font-size: 9.2pt;
+      color: #475569;
+    }
+
+    .receipt-amount {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .receipt-note {
+      font-size: 8pt;
+      color: #475569;
+      font-style: italic;
+      margin: -2pt 0 8pt 0;
+    }
+
+    .signature-section {
+      margin-top: 12pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .date-line {
+      text-align: right;
+      margin-bottom: 14pt;
+    }
+
+    .sig-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2pt;
+    }
+
+    .sig-grid td {
+      border: none;
+      width: 50%;
+      padding: 14pt 14pt 3pt 0;
+      vertical-align: bottom;
+    }
+
+    .sig-line {
+      border-top: 0.7pt solid #0f172a;
+      padding-top: 3.5pt;
+      font-size: 8.6pt;
+      text-align: center;
+    }
+
+    .sig-role {
+      font-size: 7.7pt;
+      color: #475569;
+      display: block;
+      margin-top: 1.5pt;
+    }
+
+    .doc-break {
+      page-break-before: always;
+      break-before: page;
+    }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>

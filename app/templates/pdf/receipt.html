@@ -1,0 +1,75 @@
+{% extends "pdf/base_pdf.html" %}
+{% block title %}Recibo de Aluguel Mensal{% endblock %}
+
+{% macro render_receipt(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, aluguel_brl, condominio_brl, iptu_brl, has_extra_charges, total_mensal_brl, total_mensal_extenso) %}
+<div class="doc-header">
+  <h1>Recibo de Pagamento de Aluguel Mensal</h1>
+  <p class="doc-subtitle">Comprovante de Quitação — Art. 22, inciso VI, da Lei nº 8.245/1991</p>
+</div>
+
+<div class="receipt-box">
+  <div class="receipt-top">
+    <span class="receipt-ref">Mês/Ano de Referência: <span class="fill-line fill-xs"></span> / <span class="fill-line fill-sm"></span></span>
+    <span class="receipt-amount">Valor Base: {{ total_mensal_brl }}</span>
+  </div>
+
+  <p>Recebi de <strong>{{ locatario.nome }}</strong>, inscrito(a) no CPF/CNPJ sob o nº <strong>{{ locatario.documento }}</strong>, a importância de <strong>{{ total_mensal_brl }} ({{ total_mensal_extenso }})</strong>, referente ao aluguel e encargos do imóvel residencial situado na <strong>{{ imovel_addr_prefix }}<span class="nowrap">{{ imovel_cidade_uf }}</span>{{ imovel_addr_suffix }}</strong>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 68%;">Discriminação</th>
+        <th style="width: 32%; text-align: right;">Valor (R$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Aluguel mensal</td>
+        <td style="text-align: right;">{{ aluguel_brl }}</td>
+      </tr>
+      <tr>
+        <td>Condomínio ordinário</td>
+        <td style="text-align: right;">{% if condicoes.valor_condominio > 0 %}{{ condominio_brl }}{% else %}R$ <span class="fill-line fill-md"></span>{% endif %}</td>
+      </tr>
+      <tr>
+        <td>IPTU (parcela mensal)</td>
+        <td style="text-align: right;">{% if condicoes.valor_iptu > 0 %}{{ iptu_brl }}{% else %}R$ <span class="fill-line fill-md"></span>{% endif %}</td>
+      </tr>
+      <tr>
+        <td>Outros (multas / acréscimos / descontos)</td>
+        <td style="text-align: right;">R$ <span class="fill-line fill-md"></span></td>
+      </tr>
+      <tr>
+        <td><strong>Total Recebido</strong></td>
+        <td style="text-align: right;"><strong>{{ total_mensal_brl }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  {% if not has_extra_charges %}
+  <p class="receipt-note">Caso haja encargos adicionais discriminados acima no momento da quitação, some-os ao aluguel base no total efetivamente pago.</p>
+  {% endif %}
+
+  <p><strong>Forma de Pagamento:</strong> {{ condicoes.forma_pagamento }}{% if condicoes.dados_pagamento %} ({{ condicoes.dados_pagamento }}){% endif %}.</p>
+  <p>Pelo presente recibo, dou plena e rasa quitação referente exclusivamente à competência acima assinalada, ressalvados eventuais débitos anteriores ou futuros.</p>
+
+  <div class="signature-section" style="margin-top: 22pt;">
+    <p class="date-line"><span class="nowrap">{{ imovel_cidade_uf }}</span>, <span class="fill-line fill-xs"></span> de <span class="fill-line fill-md"></span> de 20<span class="fill-line fill-xs"></span>.</p>
+    <table class="sig-grid">
+      <tr>
+        <td style="width: 28%;"></td>
+        <td style="width: 72%;">
+          <div class="sig-line">
+            <strong>{{ locador.nome }}</strong>
+            <span class="sig-role">LOCADOR(A) — {{ locador.documento }}</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{{ render_receipt(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, aluguel_brl, condominio_brl, iptu_brl, has_extra_charges, total_mensal_brl, total_mensal_extenso) }}
+{% endblock %}

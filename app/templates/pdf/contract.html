@@ -1,0 +1,200 @@
+{% extends "pdf/base_pdf.html" %}
+{% block title %}Contrato de Locação Residencial{% endblock %}
+
+{% macro render_contract(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, iptu_responsavel_upper, multa_atraso_br, juros_mora_br, garantia, vistoria, prazo_meses_extenso, multa_rescisao_texto, aluguel_brl, aluguel_extenso, condominio_brl, iptu_brl, total_mensal_brl, total_mensal_extenso, caucao_brl, caucao_extenso, titulo_brl, titulo_extenso, multa_rescisao_brl, data_inicio_br, data_inicio_extenso, data_fim_br, data_fim_extenso, data_assinatura_extenso, clausulas_extras_list) %}
+<div class="doc-header">
+  <h1>Contrato Particular de Locação de Imóvel Residencial</h1>
+  <p class="doc-subtitle">Regido pela Lei nº 8.245/1991 (Lei do Inquilinato) e Código Civil Brasileiro</p>
+</div>
+
+<p>Pelo presente instrumento particular de locação residencial, de um lado e de outro, as partes abaixo qualificadas celebram o presente contrato mediante as cláusulas e condições seguintes, que mutuamente aceitam e se obrigam a cumprir:</p>
+
+<div class="party-box">
+  <span class="party-label">Locador(a)</span>
+  <strong>{{ locador.nome }}</strong>,
+  {% if locador.is_pj %}
+    pessoa jurídica de direito privado inscrita no CNPJ sob o nº <strong>{{ locador.documento }}</strong>,
+  {% else %}
+    {{ locador.nacionalidade }}, {{ locador.estado_civil }},{% if locador.profissao %} {{ locador.profissao }},{% endif %}
+    inscrito(a) no CPF sob o nº <strong>{{ locador.documento }}</strong>{% if locador.rg %}, portador(a) do RG nº {{ locador.rg }}{% endif %},
+  {% endif %}
+  com endereço em {{ locador.endereco }}.
+</div>
+
+<div class="party-box">
+  <span class="party-label">Locatário(a)</span>
+  <strong>{{ locatario.nome }}</strong>,
+  {% if locatario.is_pj %}
+    pessoa jurídica de direito privado inscrita no CNPJ sob o nº <strong>{{ locatario.documento }}</strong>,
+  {% else %}
+    {{ locatario.nacionalidade }}, {{ locatario.estado_civil }},{% if locatario.profissao %} {{ locatario.profissao }},{% endif %}
+    inscrito(a) no CPF sob o nº <strong>{{ locatario.documento }}</strong>{% if locatario.rg %}, portador(a) do RG nº {{ locatario.rg }}{% endif %},
+  {% endif %}
+  com endereço em {{ locatario.endereco }}.
+</div>
+
+{% if garantia.tipo == "fiador" %}
+<div class="party-box">
+  <span class="party-label">Fiador(a) Solidário(a)</span>
+  <strong>{{ garantia.fiador_nome }}</strong>, {{ garantia.fiador_nacionalidade or "brasileiro(a)" }}, {{ garantia.fiador_estado_civil }},{% if garantia.fiador_profissao %} {{ garantia.fiador_profissao }},{% endif %}
+  inscrito(a) no CPF sob o nº <strong>{{ garantia.fiador_cpf }}</strong>{% if garantia.fiador_rg %}, portador(a) do RG nº {{ garantia.fiador_rg }}{% endif %},
+  residente e domiciliado(a) em {{ garantia.fiador_endereco }}{% if garantia.fiador_conjuge_nome %}, com anuência expressa de seu(sua) cônjuge <strong>{{ garantia.fiador_conjuge_nome }}</strong>{% if garantia.fiador_conjuge_cpf %} (CPF nº {{ garantia.fiador_conjuge_cpf }}){% endif %}{% endif %}{% if garantia.fiador_imovel_matricula %}, proprietário(a) do imóvel registrado sob matrícula nº {{ garantia.fiador_imovel_matricula }}{% endif %}.
+</div>
+{% endif %}
+
+<div class="clause">
+  <h2>Cláusula 1ª — Do Objeto e Destinação Residencial</h2>
+  <p>O(A) <strong>LOCADOR(A)</strong> dá em locação ao(à) <strong>LOCATÁRIO(A)</strong> o imóvel do tipo <strong>{{ imovel.tipo_imovel }}</strong> situado na <strong>{{ imovel_addr_prefix }}<span class="nowrap">{{ imovel_cidade_uf }}</span>{{ imovel_addr_suffix }}</strong>{% if imovel.matricula %}, registrado sob a matrícula nº {{ imovel.matricula }}{% endif %}{% if imovel.tem_garagem %}, com direito a vaga de garagem{% if imovel.vaga_garagem_descricao %} ({{ imovel.vaga_garagem_descricao }}){% elif imovel.vagas_garagem > 0 %} ({{ imovel.vagas_garagem }} vaga(s)){% endif %}{% else %}, sem vaga de garagem vinculada{% endif %}.</p>
+  <p class="paragraph-item"><strong>§ 1º Destinação:</strong> O imóvel destina-se <strong>exclusivamente para uso residencial</strong> do(a) LOCATÁRIO(A) e de sua família, sendo vedada qualquer alteração de destinação ou exploração comercial sem consentimento prévio e escrito do(a) LOCADOR(A).</p>
+  <p class="paragraph-item"><strong>§ 2º Mobília:</strong> {% if imovel.mobilia_tipo == "Mobiliado" %}O imóvel é locado <strong>mobiliado</strong>{% if imovel.descricao_mobilia %}, incluindo: {{ imovel.descricao_mobilia }}{% endif %}, conforme discriminado no Termo de Vistoria anexo.{% elif imovel.mobilia_tipo == "Semimobiliado" %}O imóvel é locado <strong>semimobiliado</strong>{% if imovel.descricao_mobilia %}, contando com: {{ imovel.descricao_mobilia }}{% endif %}, devendo os itens ser restituídos em bom estado ao término da locação.{% else %}O imóvel é entregue desocupado e <strong>não mobiliado</strong>, no estado descrito no Termo de Vistoria Inicial.{% endif %}</p>
+  <p class="paragraph-item"><strong>§ 3º Animais de Estimação:</strong> {% if imovel.pets_politica == "Permitido" %}É <strong>permitida</strong> a permanência de animais domésticos no imóvel, observadas as normas de higiene, sossego e integridade física do bem{% if imovel.pets_observacao %} ({{ imovel.pets_observacao }}){% endif %}.{% elif imovel.pets_politica == "Permitido com regras" %}A permanência de animais domésticos é <strong>permitida com regras</strong>, condicionada ao cumprimento do regimento condominial, reparação de eventuais danos e às seguintes diretrizes: {{ imovel.pets_observacao or "animais de pequeno/médio porte, preservando pisos, portas e revestimentos" }}.{% else %}<strong>Não é permitida</strong> a permanência de animais domésticos no imóvel sem autorização prévia e por escrito do(a) LOCADOR(A){% if imovel.pets_observacao %} ({{ imovel.pets_observacao }}){% endif %}.{% endif %}</p>
+</div>
+
+<div class="clause">
+  <h2>Cláusula 2ª — Do Prazo e da Prorrogação</h2>
+  <p>A presente locação vigorará pelo prazo determinado de <strong>{{ condicoes.prazo_meses }} ({{ prazo_meses_extenso }}) meses</strong>, iniciando-se em <strong>{{ data_inicio_br }}</strong> ({{ data_inicio_extenso }}) e findando em <strong>{{ data_fim_br }}</strong> ({{ data_fim_extenso }}), data em que o(a) LOCATÁRIO(A) deverá restituir o imóvel completamente desocupado, independentemente de notificação ou aviso.</p>
+  {% if condicoes.prazo_meses >= 30 %}
+  <p class="paragraph-item"><strong>Parágrafo Único:</strong> Por se tratar de contrato escrito com prazo igual ou superior a 30 (trinta) meses (art. 46 da Lei nº 8.245/1991), findo o prazo ajustado a resolução ocorre de pleno direito. Permanecendo o(a) LOCATÁRIO(A) no imóvel por mais de 30 (trinta) dias sem oposição do(a) LOCADOR(A), presumir-se-á prorrogada a locação por prazo indeterminado, podendo o(a) LOCADOR(A) denunciá-la a qualquer tempo mediante aviso prévio de 30 (trinta) dias.</p>
+  {% else %}
+  <p class="paragraph-item"><strong>Parágrafo Único:</strong> Por se tratar de locação ajustada por prazo inferior a 30 (trinta) meses, findo o prazo estabelecido a locação prorroga-se automaticamente por prazo indeterminado, somente podendo ser retomado o imóvel nas hipóteses previstas no art. 47 da Lei nº 8.245/1991.</p>
+  {% endif %}
+</div>
+
+<div class="clause">
+  <h2>Cláusula 3ª — Do Valor, Pagamento e Reajuste Anual</h2>
+  <p>O aluguel mensal ajustado é de <strong>{{ aluguel_brl }} ({{ aluguel_extenso }})</strong>, com vencimento todo dia <strong>{{ condicoes.dia_vencimento }}</strong> de cada mês, a ser pago por meio de <strong>{{ condicoes.forma_pagamento }}</strong>{% if condicoes.dados_pagamento %} ({{ condicoes.dados_pagamento }}){% endif %}.</p>
+  <p class="paragraph-item"><strong>§ 1º Quitação:</strong> O pagamento somente será comprovado mediante recibo discriminado fornecido pelo(a) LOCADOR(A) (art. 22, VI, da Lei nº 8.245/1991) ou comprovante bancário/Pix identificável em favor do(a) LOCADOR(A).</p>
+  <p class="paragraph-item"><strong>§ 2º Reajuste Anual:</strong> O valor do aluguel será reajustado anualmente, a cada 12 (doze) meses de vigência, pela variação positiva acumulada do índice <strong>{{ condicoes.indice_reajuste }}</strong> (ou índice oficial substituto). Havendo variação negativa acumulada no período, o valor nominal vigente será mantido.</p>
+</div>
+
+<div class="clause">
+  <h2>Cláusula 4ª — Dos Encargos, Tributos e Despesas de Consumo</h2>
+  <p>Durante toda a vigência da locação, correm por conta exclusiva do(a) LOCATÁRIO(A) as despesas de consumo individual de <strong>energia elétrica, água, esgoto, gás, internet, telefonia</strong> e demais serviços contratados para o imóvel, comprometendo-se a transferir a titularidade das contas de consumo em até 15 (quinze) dias a contar do início da locação.</p>
+  <p class="paragraph-item"><strong>§ 1º IPTU:</strong> O pagamento do Imposto Predial e Territorial Urbano (IPTU) e taxas municipais vinculadas ao imóvel será de responsabilidade do(a) <strong>{{ iptu_responsavel_upper }}</strong>{% if condicoes.valor_iptu > 0 %} (estimado inicialmente em {{ iptu_brl }}/mês){% endif %}.</p>
+  <p class="paragraph-item"><strong>§ 2º Condomínio (Arts. 22, X e 23, XII):</strong>
+    {% if condicoes.condominio_responsavel == "Não há" %}
+      Não há despesas condominiais vinculadas ao imóvel na data de celebração deste contrato. Caso venham a ser instituídas, as despesas extraordinárias permanecerão sob responsabilidade exclusiva do(a) LOCADOR(A) (art. 22, X, da Lei nº 8.245/1991).
+    {% elif condicoes.condominio_responsavel == "Locador" %}
+      As despesas ordinárias de condomínio serão arcadas pelo(a) <strong>LOCADOR(A)</strong>{% if condicoes.valor_condominio > 0 %} (estimadas inicialmente em {{ condominio_brl }}/mês){% endif %}, assim como todas as despesas extraordinárias previstas no art. 22, X, da Lei nº 8.245/1991.
+    {% else %}
+      As <strong>despesas ordinárias de condomínio</strong> incumbem ao(à) <strong>LOCATÁRIO(A)</strong> (art. 23, XII){% if condicoes.valor_condominio > 0 %} (estimadas inicialmente em {{ condominio_brl }}/mês){% endif %}. Permanecem sob responsabilidade exclusiva do(a) <strong>LOCADOR(A)</strong> todas as <strong>despesas extraordinárias de condomínio</strong>, tais como obras estruturais, reformas de fachadas, fundo de reserva e equipamentos de uso comum (art. 22, X, e parágrafo único, da Lei nº 8.245/1991).
+    {% endif %}
+  </p>
+</div>
+
+<div class="clause clause-short">
+  <h2>Cláusula 5ª — Do Atraso e Encargos Moratórios</h2>
+  <p>O atraso no pagamento do aluguel ou de quaisquer encargos locatícios sujeitará o(a) LOCATÁRIO(A) à <strong>multa moratória de {{ multa_atraso_br }}</strong> sobre o valor devido, acrescida de <strong>juros moratórios de {{ juros_mora_br }} ao mês</strong> (calculados pro rata die) e correção monetária pelo índice {{ condicoes.indice_reajuste }}. A inadimplência faculta ao(à) LOCADOR(A) promover a cobrança judicial ou extrajudicial e requerer a rescisão contratual com despejo por falta de pagamento, nos termos dos arts. 9º, III, e 62 da Lei nº 8.245/1991.</p>
+</div>
+
+<div class="clause">
+  <h2>Cláusula 6ª — Da Garantia Locatícia (Arts. 37 e 38 da Lei nº 8.245/1991)</h2>
+  {% if garantia.tipo == "caucao" %}
+  <p>Para assegurar o integral cumprimento das obrigações ora assumidas, elegem as partes como garantia exclusiva (art. 37, I, da Lei nº 8.245/1991) a <strong>caução em dinheiro</strong> no valor de <strong>{{ caucao_brl }} ({{ caucao_extenso }})</strong>, observado rigorosamente o teto legal de 3 (três) meses de aluguel previsto no art. 38, § 2º, da Lei nº 8.245/1991.</p>
+  <p class="paragraph-item"><strong>Parágrafo Único:</strong> A quantia caucionada será depositada em caderneta de poupança autorizada pelo Poder Público e restituída ao(à) LOCATÁRIO(A) ao término da locação, com todas as vantagens dela decorrentes, após a entrega das chaves, vistoria de saída sem pendências e quitação integral de aluguéis e encargos.</p>
+  {% elif garantia.tipo == "fiador" %}
+  <p>Como garantia exclusiva desta locação (art. 37, II, da Lei nº 8.245/1991), assina o presente instrumento o(a) <strong>FIADOR(A)</strong> <strong>{{ garantia.fiador_nome }}</strong> (CPF nº {{ garantia.fiador_cpf }}), assumindo responsabilidade solidária com o(a) LOCATÁRIO(A) pelo fiel pagamento dos aluguéis, encargos, multas e eventuais danos ao imóvel até a efetiva devolução das chaves, renunciando expressamente ao benefício de ordem previsto no art. 827 do Código Civil, resguardado o direito de exoneração na hipótese de prorrogação por prazo indeterminado, permanecendo o(a) FIADOR(A) responsável por todos os efeitos da fiança durante 120 (cento e vinte) dias após a notificação ao(à) LOCADOR(A) (art. 40, X, da Lei nº 8.245/1991).</p>
+  {% elif garantia.tipo == "seguro_fianca" %}
+  <p>Como garantia exclusiva desta locação (art. 37, III, da Lei nº 8.245/1991), a presente avença é garantida por <strong>Seguro de Fiança Locatícia</strong> contratado junto à seguradora <strong>{{ garantia.seguradora_nome or "indicada na apólice anexa" }}</strong>{% if garantia.seguro_observacao %} ({{ garantia.seguro_observacao }}){% endif %}, devendo a apólice permanecer vigente durante toda a duração do contrato e eventuais prorrogações.</p>
+  {% elif garantia.tipo == "titulo_capitalizacao" %}
+  <p>Como garantia exclusiva desta locação (art. 37, IV, da Lei nº 8.245/1991), o(a) LOCATÁRIO(A) oferece em cessão fiduciária <strong>Título de Capitalização</strong>{% if garantia.titulo_emissor %} emitido por <strong>{{ garantia.titulo_emissor }}</strong>{% endif %}{% if titulo_brl %}, no valor de <strong>{{ titulo_brl }} ({{ titulo_extenso }})</strong>{% endif %}, caucionado em favor do(a) LOCADOR(A) durante toda a vigência contratual até a efetiva entrega das chaves e quitação geral.</p>
+  {% else %}
+  <p>As partes acordam que a presente locação é firmada <strong>sem garantia locatícia</strong>. Em conformidade com o art. 42 da Lei nº 8.245/1991, fica expressamente facultado ao(à) LOCADOR(A) exigir o pagamento do aluguel e encargos até o sexto dia útil do mês vincendo.</p>
+  {% endif %}
+</div>
+
+<div class="clause">
+  <h2>Cláusula 7ª — Da Conservação, Uso, Obras e Benfeitorias</h2>
+  <p>O(A) LOCATÁRIO(A) recebe o imóvel no estado registrado no Termo de Vistoria Inicial, obrigando-se a conservá-lo como se seu próprio fosse, reparar imediatamente os danos provocados por si, familiares ou visitantes e restituí-lo ao final no mesmo estado de conservação, ressalvadas as deteriorações decorrentes do uso normal (art. 23, III, da Lei nº 8.245/1991).</p>
+  <p class="paragraph-item"><strong>Parágrafo Único (Arts. 35 e 36):</strong> É expressamente proibida a realização de reformas, demolições ou alterações estruturais, elétricas ou hidráulicas sem autorização prévia e por escrito do(a) LOCADOR(A). Salvo estipulação escrita em contrário, eventuais benfeitorias necessárias, úteis ou voluptuárias realizadas pelo(a) LOCATÁRIO(A) incorporar-se-ão ao imóvel sem direito a indenização ou retenção, podendo as voluptuárias ser levantadas ao término da locação desde que não afetem a estrutura ou substância do imóvel.</p>
+</div>
+
+<div class="clause clause-short">
+  <h2>Cláusula 8ª — Da Sublocação, Cessão e Empréstimo</h2>
+  <p>Nos termos do art. 13 da Lei nº 8.245/1991, é vedada ao(à) LOCATÁRIO(A) a cessão deste contrato, a sublocação total ou parcial (inclusive por plataformas digitais de curta temporada) ou o empréstimo do imóvel a terceiros sem o consentimento prévio e por escrito do(a) LOCADOR(A).</p>
+</div>
+
+<div class="clause clause-short">
+  <h2>Cláusula 9ª — Do Direito de Visita e Preferência</h2>
+  <p>O(A) LOCATÁRIO(A) obriga-se a permitir a vistoria do imóvel pelo(a) LOCADOR(A) ou seu representante, bem como a visita de terceiros interessados em caso de venda ou nos últimos 30 (trinta) dias de vigência contratual, sempre mediante prévio agendamento de dia e hora (art. 23, IX). Em caso de alienação do imóvel durante a locação, será assegurado ao(à) LOCATÁRIO(A) o direito de preferência em igualdade de condições, mediante notificação formal com prazo de 30 (trinta) dias para manifestação, nos termos dos arts. 27 e 28 da Lei nº 8.245/1991.</p>
+</div>
+
+<div class="clause">
+  <h2>Cláusula 10ª — Da Rescisão Antecipada, Multa Proporcional e Devolução das Chaves</h2>
+  <p>Durante o prazo determinado, o(a) LOCADOR(A) não poderá reaver o imóvel alugado. O(A) LOCATÁRIO(A), contudo, poderá devolvê-lo antecipadamente pagando a multa compensatória pactuada de <strong>{{ multa_rescisao_texto }}</strong> (inicialmente {{ multa_rescisao_brl }}), sempre <strong>proporcional ao período de cumprimento restante do contrato</strong>, na forma do art. 4º da Lei nº 8.245/1991. Fica o(a) LOCATÁRIO(A) dispensado(a) da multa se a devolução decorrer de transferência pelo seu empregador, privado ou público, para prestar serviços em localidade diversa, mediante aviso prévio por escrito com antecedência mínima de 30 (trinta) dias (art. 4º, parágrafo único).</p>
+  <p class="paragraph-item"><strong>§ 1º Prazo Indeterminado (Art. 6º):</strong> Caso a locação se encontre prorrogada por prazo indeterminado, o(a) LOCATÁRIO(A) poderá denunciá-la mediante aviso prévio por escrito com antecedência mínima de 30 (trinta) dias, sob pena de pagamento de quantia correspondente a 1 (um) mês de aluguel e encargos vigentes.</p>
+  <p class="paragraph-item"><strong>§ 2º Entrega das Chaves:</strong> A locação somente se encerra com a restituição formal das chaves, imóvel totalmente livre de pessoas e coisas, vistoria de saída assinada e comprovação de quitação das contas de consumo (água, luz, gás e condomínio) até a data da desocupação.</p>
+</div>
+
+<div class="clause clause-short">
+  <h2>Cláusula 11ª — Das Disposições Gerais e Comunicações</h2>
+  <p>As partes reconhecem como válidas as notificações e comunicações enviadas aos endereços constantes na qualificação deste instrumento, bem como por meios eletrônicos hábeis com confirmação de recebimento. Os dados pessoais das partes serão tratados exclusivamente para a execução deste contrato (Lei nº 13.709/2018 — LGPD). Caso optem pela assinatura eletrônica (como plataforma gov.br ou certificados digitais), as partes reconhecem expressamente sua plena validade jurídica e executividade nos termos da Medida Provisória nº 2.200-2/2001 e da Lei nº 14.063/2020.</p>
+</div>
+
+<div class="clause clause-short">
+  <h2>Cláusula 12ª — Do Foro</h2>
+  <p>Em conformidade com o art. 58, inciso II, da Lei nº 8.245/1991, fica eleito o Foro da Comarca de <strong><span class="nowrap">{{ condicoes.foro_cidade }}</span></strong> (situação do imóvel) para dirimir quaisquer controvérsias decorrentes deste contrato, com renúncia expressa a qualquer outro.</p>
+</div>
+
+<div class="closing-block">
+  <p>E, por estarem justas e contratadas, as partes assinam o presente instrumento em 2 (duas) vias de igual teor e forma, na presença de 2 (duas) testemunhas.</p>
+
+  <div class="signature-section">
+    <p class="date-line"><span class="nowrap">{{ imovel_cidade_uf }}</span>, {{ data_assinatura_extenso }}.</p>
+    <table class="sig-grid">
+      <tr>
+        <td>
+          <div class="sig-line">
+            <strong>{{ locador.nome }}</strong>
+            <span class="sig-role">LOCADOR(A) — {{ locador.documento }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="sig-line">
+            <strong>{{ locatario.nome }}</strong>
+            <span class="sig-role">LOCATÁRIO(A) — {{ locatario.documento }}</span>
+          </div>
+        </td>
+      </tr>
+      {% if garantia.tipo == "fiador" %}
+      <tr>
+        <td>
+          <div class="sig-line">
+            <strong>{{ garantia.fiador_nome }}</strong>
+            <span class="sig-role">FIADOR(A) SOLIDÁRIO(A) — CPF {{ garantia.fiador_cpf }}</span>
+          </div>
+        </td>
+        <td>
+          {% if garantia.fiador_conjuge_nome %}
+          <div class="sig-line">
+            <strong>{{ garantia.fiador_conjuge_nome }}</strong>
+            <span class="sig-role">CÔNJUGE DO(A) FIADOR(A){% if garantia.fiador_conjuge_cpf %} — CPF {{ garantia.fiador_conjuge_cpf }}{% endif %}</span>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td>
+          <div class="sig-line">
+            Testemunha 1
+            <span class="sig-role">Nome: <span class="fill-line fill-lg"></span></span>
+            <span class="sig-role">CPF: <span class="fill-line fill-md"></span> | RG: <span class="fill-line fill-sm"></span></span>
+          </div>
+        </td>
+        <td>
+          <div class="sig-line">
+            Testemunha 2
+            <span class="sig-role">Nome: <span class="fill-line fill-lg"></span></span>
+            <span class="sig-role">CPF: <span class="fill-line fill-md"></span> | RG: <span class="fill-line fill-sm"></span></span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{{ render_contract(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, condicoes, iptu_responsavel_upper, multa_atraso_br, juros_mora_br, garantia, vistoria, prazo_meses_extenso, multa_rescisao_texto, aluguel_brl, aluguel_extenso, condominio_brl, iptu_brl, total_mensal_brl, total_mensal_extenso, caucao_brl, caucao_extenso, titulo_brl, titulo_extenso, multa_rescisao_brl, data_inicio_br, data_inicio_extenso, data_fim_br, data_fim_extenso, data_assinatura_extenso, clausulas_extras_list) }}
+{% endblock %}

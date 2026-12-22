@@ -1,0 +1,73 @@
+<div class="doc-sheet">
+  <div class="doc-sheet-header">
+    <span class="doc-badge">Prévia ao vivo • Lei nº 8.245/1991</span>
+    <h3>CONTRATO PARTICULAR DE LOCAÇÃO DE IMÓVEL RESIDENCIAL</h3>
+  </div>
+
+  <div class="doc-party">
+    <strong>LOCADOR(A):</strong>
+    {{ p.locador_nome or "[Nome completo / Razão Social]" }},
+    {% if p.locador_tipo_pessoa == "PJ" %}
+      pessoa jurídica inscrita no CNPJ nº <strong>{{ p.locador_documento or "[00.000.000/0000-00]" }}</strong>,
+    {% else %}
+      {{ p.locador_nacionalidade or "brasileiro(a)" }},
+      {{ p.locador_estado_civil or "solteiro(a)" }},{% if p.locador_profissao %} {{ p.locador_profissao }},{% endif %}
+      CPF nº <strong>{{ p.locador_documento or "[000.000.000-00]" }}</strong>{% if p.locador_rg %}, RG nº {{ p.locador_rg }}{% endif %},
+    {% endif %}
+    com endereço em {{ p.locador_endereco or "[Endereço completo do Locador]" }}.
+  </div>
+
+  <div class="doc-party">
+    <strong>LOCATÁRIO(A):</strong>
+    {{ p.locatario_nome or "[Nome completo / Razão Social]" }},
+    {% if p.locatario_tipo_pessoa == "PJ" %}
+      pessoa jurídica inscrita no CNPJ nº <strong>{{ p.locatario_documento or "[00.000.000/0000-00]" }}</strong>,
+    {% else %}
+      {{ p.locatario_nacionalidade or "brasileiro(a)" }},
+      {{ p.locatario_estado_civil or "solteiro(a)" }},{% if p.locatario_profissao %} {{ p.locatario_profissao }},{% endif %}
+      CPF nº <strong>{{ p.locatario_documento or "[000.000.000-00]" }}</strong>{% if p.locatario_rg %}, RG nº {{ p.locatario_rg }}{% endif %},
+    {% endif %}
+    com endereço em {{ p.locatario_endereco or "[Endereço completo do Locatário]" }}.
+  </div>
+
+  <div class="doc-clause">
+    <h4>CLÁUSULA 1ª — DO OBJETO</h4>
+    <p>O(A) LOCADOR(A) dá em locação residencial ao(à) LOCATÁRIO(A) o imóvel do tipo <strong>{{ p.imovel_tipo or "Apartamento" }}</strong>, localizado na <strong>{{ imovel_endereco }}</strong>.</p>
+  </div>
+
+  <div class="doc-clause">
+    <h4>CLÁUSULA 2ª — DO PRAZO DE VIGÊNCIA</h4>
+    <p>O prazo da locação é de <strong>{{ prazo_meses }} ({{ prazo_meses_extenso }}) meses</strong>, com início em <strong>{{ data_inicio_br }}</strong> e término previsto para <strong>{{ data_fim_br }}</strong>, regido pela Lei nº 8.245/1991.</p>
+  </div>
+
+  <div class="doc-clause">
+    <h4>CLÁUSULA 3ª — DO ALUGUEL E ENCARGOS</h4>
+    <p>O aluguel mensal ajustado é de <strong>{{ aluguel_brl }} ({{ aluguel_extenso }})</strong>, com vencimento todo dia <strong>{{ dia_vencimento }}</strong> de cada mês via <strong>{{ p.forma_pagamento or "Pix" }}</strong>{% if p.forma_pagamento == "Pix" and p.chave_pix %} (Chave Pix: {{ p.chave_pix }}){% endif %}. IPTU sob responsabilidade do(a) <strong>{{ iptu_responsavel_upper }}</strong>; condomínio ordinário: <strong>{{ p.condominio_responsavel or "Locatário" }}</strong> (despesas extraordinárias permanecem com o(a) LOCADOR(A), art. 22, X). Reajuste anual pelo índice <strong>{{ p.indice_reajuste or "IPCA" }}</strong>.</p>
+  </div>
+
+  <div class="doc-locked-area" aria-label="Conteúdo protegido até a confirmação do pagamento">
+    <div class="doc-blurred-dummy" aria-hidden="true">
+      <p><strong>DISPOSIÇÕES CONTRATUAIS PROTEGIDAS</strong> — Este bloco ilustra apenas a continuação visual da formatação A4 do instrumento particular, mantendo as demais disposições legais e anexos reservados até a liberação integral do documento.</p>
+      <p><strong>TEXTO SIMULADO DE EXEMPLO</strong> — As disposições sobre garantias, conservação do imóvel, benfeitorias, rescisão antecipada, devolução de chaves, foro competente e assinaturas das partes e testemunhas compõem o arquivo final gerado em PDF.</p>
+      <p><strong>ANEXOS INTEGRANTES</strong> — O documento completo acompanha ainda o checklist de conferência física por ambiente, leitura de medidores e comprovante mensal de quitação pronto para impressão ou assinatura eletrônica.</p>
+    </div>
+
+    <div class="doc-locked-overlay">
+      <div class="lock-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <strong>Desbloqueie o Pacote Completo em PDF A4</strong>
+      <ul class="unlock-checklist">
+        <li>Todas as cláusulas completas da Lei nº 8.245/1991 (reajuste, garantia, multa proporcional, benfeitorias, chaves, LGPD e foro)</li>
+        <li>Termo de Vistoria Inicial completo com checklist por ambiente e medidores</li>
+        <li>Recibo de Aluguel Mensal preenchido e pronto para assinar</li>
+      </ul>
+      <button type="button" class="btn btn-cta btn-full" data-trigger-checkout>
+        Gerar Pacote Completo — {{ price_formatted }} (Pix)
+      </button>
+    </div>
+  </div>
+</div>

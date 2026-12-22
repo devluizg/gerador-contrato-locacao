@@ -1,0 +1,150 @@
+{% extends "pdf/base_pdf.html" %}
+{% block title %}Termo de Vistoria Inicial{% endblock %}
+
+{% macro render_inspection(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, vistoria, data_vistoria_br) %}
+<div class="inspection-doc">
+  <div class="doc-header">
+    <h1>Termo de Vistoria Inicial e Entrega de Chaves</h1>
+    <p class="doc-subtitle">Anexo integrante do Contrato de Locação Residencial — Lei nº 8.245/1991</p>
+  </div>
+
+  <p>Pelo presente Termo de Vistoria Inicial, vinculado ao Contrato de Locação Residencial firmado entre <strong>{{ locador.nome }}</strong> (LOCADOR(A)) e <strong>{{ locatario.nome }}</strong> (LOCATÁRIO(A)), fica registrado o estado de conservação do imóvel situado na <strong>{{ imovel_addr_prefix }}<span class="nowrap">{{ imovel_cidade_uf }}</span>{{ imovel_addr_suffix }}</strong> ({{ imovel.tipo_imovel }} — {{ imovel.mobilia_tipo }}), vistoriado em <strong>{% if vistoria.modo == "com_observacoes" %}{{ data_vistoria_br }}{% else %}<span class="fill-line fill-xs"></span>/<span class="fill-line fill-xs"></span>/20<span class="fill-line fill-xs"></span>{% endif %}</strong>.</p>
+
+  <h2>1. Checklist de Conservação por Ambiente</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 35%;">Ambiente / Itens Avaliados</th>
+        <th style="width: 30%;">Estado Verificado</th>
+        <th style="width: 35%;">Observações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="env-cell">Sala
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica/Tomadas</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Cozinha
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica • Hidráulica/Louças</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Dormitório 1
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica/Tomadas</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Dormitório 2
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica/Tomadas</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Banheiro(s)
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica • Hidráulica/Louças</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Área de Serviço
+          <span class="sub-items">Pintura/Paredes • Piso/Rodapé • Portas/Fechaduras • Janelas/Vidros • Elétrica • Hidráulica/Louças</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td class="env-cell">Área Externa / Garagem
+          <span class="sub-items">Pintura/Paredes • Piso • Portões/Fechaduras • Iluminação/Elétrica</span>
+        </td>
+        <td class="state-cell">[ ] Ótimo &nbsp; [ ] Bom<br>[ ] Regular &nbsp; [ ] Ruim</td>
+        <td>{% if imovel.tem_garagem %}{{ imovel.vaga_garagem_descricao or (imovel.vagas_garagem ~ ' vaga(s) vinculada(s)') }}{% else %}Sem vaga vinculada{% endif %}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Leitura Inicial de Medidores e Entrega de Chaves</h2>
+  <table>
+    <tbody>
+      <tr>
+        <th style="width: 30%;">Energia Elétrica (Medidor)</th>
+        <td>{% if vistoria.modo == "com_observacoes" and vistoria.leitura_luz %}{{ vistoria.leitura_luz }}{% else %}Leitura inicial: <span class="fill-line fill-lg"></span> kWh{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Água (Hidrômetro)</th>
+        <td>{% if vistoria.modo == "com_observacoes" and vistoria.leitura_agua %}{{ vistoria.leitura_agua }}{% else %}Leitura inicial: <span class="fill-line fill-lg"></span> m³{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Gás (Medidor)</th>
+        <td>{% if vistoria.modo == "com_observacoes" and vistoria.leitura_gas %}{{ vistoria.leitura_gas }}{% else %}Leitura inicial / N/A: <span class="fill-line fill-lg"></span>{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Entrega de Chaves (Qtd./Tipo)</th>
+        <td>{% if vistoria.modo == "com_observacoes" and vistoria.chaves_entregues %}{{ vistoria.chaves_entregues }}{% else %}<span class="fill-line fill-xl"></span>{% endif %}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  {% if imovel.descricao_mobilia %}
+  <h2>3. Relação de Mobília / Itens Principais</h2>
+  <p>{{ imovel.descricao_mobilia }}</p>
+  {% endif %}
+
+  <h2>{% if imovel.descricao_mobilia %}4{% else %}3{% endif %}. Observações Gerais</h2>
+  {% if vistoria.modo == "com_observacoes" and vistoria.observacoes_vistoria %}
+  <p>{{ vistoria.observacoes_vistoria }}</p>
+  {% else %}
+  <div class="obs-line"></div>
+  <div class="obs-line"></div>
+  {% endif %}
+
+  <div class="signature-section">
+    <p class="date-line"><span class="nowrap">{{ imovel_cidade_uf }}</span>, <span class="fill-line fill-xs"></span>/<span class="fill-line fill-xs"></span>/20<span class="fill-line fill-xs"></span>.</p>
+    <table class="sig-grid">
+      <tr>
+        <td>
+          <div class="sig-line">
+            <strong>{{ locador.nome }}</strong>
+            <span class="sig-role">LOCADOR(A) — {{ locador.documento }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="sig-line">
+            <strong>{{ locatario.nome }}</strong>
+            <span class="sig-role">LOCATÁRIO(A) — {{ locatario.documento }}</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <div class="sig-line">
+            Testemunha 1
+            <span class="sig-role">Nome: <span class="fill-line fill-lg"></span></span>
+            <span class="sig-role">CPF: <span class="fill-line fill-md"></span> | RG: <span class="fill-line fill-sm"></span></span>
+          </div>
+        </td>
+        <td>
+          <div class="sig-line">
+            Testemunha 2
+            <span class="sig-role">Nome: <span class="fill-line fill-lg"></span></span>
+            <span class="sig-role">CPF: <span class="fill-line fill-md"></span> | RG: <span class="fill-line fill-sm"></span></span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{{ render_inspection(locador, locatario, imovel, imovel_addr_prefix, imovel_cidade_uf, imovel_addr_suffix, vistoria, data_vistoria_br) }}
+{% endblock %}
