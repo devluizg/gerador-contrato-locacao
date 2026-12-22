@@ -161,6 +161,7 @@ def create_app() -> FastAPI:
                 " 'unsafe-inline'"
                 " https://www.googletagmanager.com"
                 " https://www.googleadservices.com"
+                " https://googleads.g.doubleclick.net"
                 " https://www.google.com"
                 " https://www.google.com.br"
             )
@@ -176,13 +177,15 @@ def create_app() -> FastAPI:
             )
             img_src += (
                 " https://www.google.com"
+                " https://google.com"
                 " https://www.google.com.br"
+                " https://google.com.br"
                 " https://www.googletagmanager.com"
                 " https://googleads.g.doubleclick.net"
                 " https://pagead2.googlesyndication.com"
                 " https://ad.doubleclick.net"
             )
-            frame_src = "https://www.googletagmanager.com"
+            frame_src = "https://www.googletagmanager.com https://bid.g.doubleclick.net"
 
         csp = (
             f"default-src 'self'; "

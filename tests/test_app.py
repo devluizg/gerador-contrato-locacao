@@ -548,7 +548,11 @@ def test_google_ads_base_tag_conversion_csp_and_no_secret_leak(
             assert "https://googleads.g.doubleclick.net" in csp
             assert "https://pagead2.googlesyndication.com" in csp
             assert "https://ad.doubleclick.net" in csp
-            assert "frame-src https://www.googletagmanager.com" in csp
+            assert "https://google.com " in csp
+            assert "https://google.com.br" in csp
+            assert "frame-src https://www.googletagmanager.com https://bid.g.doubleclick.net" in csp
+            assert "unsafe-eval" not in csp
+            assert "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net" in csp
 
         # 2. Pedido pending NÃO dispara conversão
         create_resp = c.post("/api/orders", json=_valid_order_payload())
