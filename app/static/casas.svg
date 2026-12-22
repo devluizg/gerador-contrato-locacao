@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 168" fill="none" stroke="#1E3A5F" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <!-- Esquadrias e vasos do sobrado -->
+    <g id="janela">
+      <path d="M0 26V2Q8-1 16 2v24" fill="#F1F5F9"/>
+      <path d="M2 25V4q6-2 12 0v21M8 3v22M2 13h12M-2 26h20v2H-2Z" fill="white"/>
+      <path d="M3 5h3m4 0h2M3 15h3m4 0h2" stroke-width=".7"/>
+    </g>
+    <g id="sacada">
+      <path fill="#E2E8F0" d="M-4 28h24l-3 3H-1Z"/>
+      <use href="#janela"/>
+      <path d="M-3 19h22v9H-3ZM0 19v9m3-9v9m3-9v9m4-9v9m3-9v9m3-9v9M-4 17.5h24" stroke-width=".95"/>
+    </g>
+    <g id="vaso">
+      <path fill="#ECFDF5" stroke="#047857" d="M0-7q-6-1-7-8 6 1 7 8-1-12 3-15 2 7-3 15 3-9 9-10-1 7-9 10Z"/>
+      <path fill="white" d="M-5-8H6L4 0h-7ZM-4-5h9"/>
+    </g>
+  </defs>
+
+  <view id="fachada" viewBox="134 8 124 152"/>
+  <style>#fachada:target ~ .rua { display: none }</style>
+  <g class="rua">
+    <!-- Traços ao fundo -->
+    <g stroke-width="1">
+      <path stroke="#94A3B8" d="M22 115h26V86h17v-7h15m-30 14h3m4 0h3m-10 5h3m4 0h3M239 78V51h9v-7h28v26m-24-19h4m5 0h4m4 0h3m-20 5h4m5 0h4m4 0h3M323 95V69h19v40m33-3h14v17h10"/>
+      <path d="M106 35q5-1 9 4 2-6 9-7M87 47q4 0 6 3 2-4 6-5m188-16q4-1 7 3 1-4 6-5"/>
+      <path stroke="#CBD5E1" d="M63 56h12m-6-4h12m222-11h26m-13-4h19m-129-21h20"/>
+  </g>
+
+  <!-- Casa térrea com telhado de duas águas -->
+  <path d="M56 151V92l22-24h73l12 26v57" fill="white"/>
+  <path d="M60 96h91v5H60ZM66 149h90v-7H66Z" fill="#E2E8F0" stroke="none"/>
+  <path d="M53 95 77 67l68-1 17 28Z" fill="#F1F5F9"/>
+  <path stroke-width=".9" d="m61 93 20-24m-12 24 18-24m-10 24 16-24m-8 24 14-24m-6 24 12-24m-4 24 10-24m-2 24 8-24m0 24 6-24m2 24 4-24m4 24 2-24m6 24V69M70 77h73M62 86h84"/>
+  <path d="m51 95 105-1M57 98h88M75 66h76m-87 77h41m26 0h15"/>
+  <use href="#janela" x="78" y="105"/>
+  <path fill="#D2EDE3" d="M107 150v-34a11 11 0 0 1 22 0v34"/>
+  <path d="M110 149v-32q7-3 16 0v32m-8-34v34m-8-34h16m-8 0-6-6m6 6v-9m0 9 6-6m-10 22 1 .1"/>
+  <path d="M103 150h30m-27-2h24"/>
+  <use href="#vaso" x="100" y="150"/>
+
+  </g>
+
+  <!-- Sobrado, beiral e gradis -->
+  <path fill="#F8FAFC" d="M143 150V43l20-14h70l17 15v107"/>
+  <path d="M150 145h94V48h-94Z" fill="white" stroke="none"/>
+  <path fill="#E2E8F0" stroke="none" d="M147 45h100v6h-94v96h-6ZM147 93h102v5H147Z"/>
+  <path d="M141 40h110l-2 4H143ZM145 46h103M144 91h104v3H144Zm4-44v43m96-43v43m-96 6v53m96-53v53M144 144h13m23 0h6m22 0h35"/>
+  <path fill="white" d="M144 39v-9h33q5 0 8-5 10-17 21 0 3 5 9 5h33v9"/>
+  <path d="M141 29h36q4 0 7-5c7-13 17-13 23 0q3 5 8 5h35m-101 5h28m37 0h29m-95-3v8m96-8v8"/>
+  <circle cx="195.5" cy="29" r="4.25" fill="#D2EDE3"/>
+  <use href="#sacada" x="158" y="53"/>
+  <use href="#sacada" x="188" y="53"/>
+  <use href="#sacada" x="218" y="53"/>
+  <path fill="#F1F5F9" d="M157 150v-45q10-4 20 0v45Zm29 0v-45q10-4 20 0v45Zm29 0v-45q10-4 20 0v45Z"/>
+  <path d="M159 149v-42q8-3 16 0v42m13 0v-42q8-3 16 0v42m13 0v-42q8-3 16 0v42M156 113h22m7 0h22m7 0h22M167 106v43m29-43v43m29-43v43"/>
+  <path stroke-width=".85" d="M162 116v17m3-17v17m5-17v17m3-17v17m18-17v17m3-17v17m5-17v17m3-17v17m18-17v17m3-17v17m5-17v17m3-17v17M159 136h16m13 0h16m13 0h16M154 148h26m3 0h26m3 0h26"/>
+  <use href="#vaso" x="240" y="150"/>
+
+  <path d="M139 150h114"/>
+  <g class="rua">
+    <!-- Fachada com bandeira em arco -->
+    <path d="M248 150V83l17-18h64l18 20v66" fill="white"/>
+    <path d="M251 88h91v5h-91ZM251 145h95v5h-95Z" fill="#E2E8F0" stroke="none"/>
+    <path fill="#F8FAFC" d="m246 84 19-20h62l19 20Z"/>
+    <path d="M247 86h99m-96 3h91m-90 55h10m25 0h52M262 64h66"/>
+    <path stroke-width=".9" d="m253 82 15-16m-7 16 13-16m-5 16 11-16m-3 16 9-16m-1 16 7-16m1 16 5-16m3 16 3-16m5 16 1-16m7 16-1-16m9 16-3-16m-64 6h72"/>
+    <path d="M260 149v-39a13 13 0 0 1 26 0v39" fill="white"/>
+    <path fill="#A7DCCB" d="M263 149v-39a10 10 0 0 1 20 0v39Z"/>
+    <path d="M263 110h20m-10-10v48m-10-38h20m-10 0-7-7m7 7 7-7m-14 12v25h4v-25Zm10 0v25h4v-25ZM258 149h30"/>
+    <use href="#janela" x="300" y="103"/>
+    <path fill="#D2EDE3" d="M292 130v-25l6-2v26Zm26-27 6 2v25l-6-1Z"/>
+    <path d="M297 133h22"/>
+    <use href="#vaso" x="325" y="150"/>
+
+    <!-- Árvores de rua, jardim e passeio -->
+    <path fill="#ECFDF5" d="M40 117c-12 3-18-6-15-14-6-6-3-15 4-17-1-8 6-13 11-12 2-9 13-9 16-2 7-3 13 4 12 10 10 3 9 13 4 17 5 9-1 17-9 16q-3 7-12 5"/>
+    <path d="M48 150q4-19 0-60m2 60q1-18 2-34l9-15m-12 11-13-12m13 2 7-15m-13 20-2-10m12 17 9-6"/>
+    <path stroke="#047857" stroke-width="1" d="M31 96q-2-5 3-6m1-6q3-5 8-4m10 0q3-1 4 2m5 5q6 0 5 6m-36 12 3 2m23 6 3-2"/>
+    <path d="M10 146q-1-7 6-6 0-8 9-6 2-5 7-3 4 2 4 6 9-1 8 12M54 145q2-7 7-5c-1-7 10-10 13-4q6-1 6 5 6 1 6 8" fill="#ECFDF5"/>
+    <path fill="#ECFDF5" d="M348 111q-10 5-16-6-13 0-14-12-5-4 0-12-7-9 3-16-2-9 9-11 1-9 12-9 5-9 15-4 10-3 15 8 10-1 13 10 8 2 7 12 10 10 0 17c4 9-5 18-12 16q-5 12-20 7"/>
+    <path stroke="#047857" stroke-width="1" d="M328 76q-4-6 3-9m6-9q1-5 7-4m5-4q4-3 8-1m8 7q7 0 6 6m8 1q7 2 5 10m1 9q2 7-4 8m-55 1 4 3m30-18q-1-5 5-6m-24 8q-3-4 0-6"/>
+    <path fill="white" d="M347 150q7-15 5-43l-3-9-17-15 16 10-6-12 11 14 2-33 2 40 15-22-4 13 12-7-14 11-9 13q-1 27 3 40"/>
+    <path d="M353 148q1-4 1-12m2-49 9-13m-12 16-6-23"/>
+    <path d="M362 145q0-7 7-8 1-8 9-5 2-9 11-6 4 1 5 7 10 1 9 12M334 148q1-4 5-5-4-11 6-15m-324 15 2 3m2-4 3-3m46 6 2-3m301 3 5-6m2 6 4-3" fill="#ECFDF5"/>
+    <path d="M5 150q62 1 119 0l92 .5 162-.5h36M23 155h34m6 0h10m51 0h137m15 0h27m34 0h61" stroke-width="1.35"/>
+  </g>
+</svg>

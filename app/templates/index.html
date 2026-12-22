@@ -12,48 +12,51 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img src="/static/favicon.svg" alt="" width="32" height="32">
         <span>{{ settings.app_name }}</span>
       </a>
-      <span class="pill-trust">Atualizado 2027 • Lei 8.245/91</span>
+      <span class="law-reference">
+        <span>Lei nº 8.245/91</span>
+        <span>Atualizado em 2027</span>
+      </span>
     </div>
   </header>
 
   <main>
     <section class="hero">
       <div class="container hero-inner">
-        <h1>Contrato de Aluguel Pronto em 2 Minutos</h1>
-        <p class="hero-sub">
-          Preencha os dados, confira a prévia na hora e baixe o pacote completo em PDF (Contrato + Termo de Vistoria + Recibo) pronto para assinar. Pagamento único de {{ settings.price_formatted }} no Pix — sem cadastro e sem assinatura.
-        </p>
-        <ul class="benefits-row">
-          <li>Sem assinatura</li>
-          <li>Sem criar conta</li>
-          <li>PDF pronto para assinar</li>
-          <li>Download imediato</li>
-        </ul>
+        <div class="intro">
+          <h1>Contrato de aluguel residencial</h1>
+          <p class="hero-sub">Preencha os dados em 2 minutos e confira a prévia. Depois do pagamento, baixe na hora o contrato, o termo de vistoria e o recibo em PDF.</p>
+          <p class="price-note"><strong>{{ settings.price_formatted }} no Pix</strong> <span>Pagamento único, sem cadastro.</span></p>
+        </div>
+        <img class="street" src="/static/casas.svg" alt="" width="420" height="168">
       </div>
     </section>
 
     <section class="workspace-section" id="gerador">
       <div class="container workspace-grid">
         <div class="form-column">
-          <div class="progress-wrap" aria-label="Progresso do formulário">
-            <div class="progress-meta">
-              <span id="progress-label">Etapa 1 de 4 — Partes</span>
-              <button type="button" class="link-muted-btn" id="clear-draft-btn">Limpar campos</button>
+          <div class="form-toolbar">
+            <span id="progress-label" class="sr-only" aria-live="polite">Etapa 1 de 4 — Partes</span>
+            <div class="progress-wrap">
+              <nav class="stepper" aria-label="Etapas do preenchimento">
+                <button type="button" class="step-btn active" data-step="1"><span>1</span> Partes</button>
+                <button type="button" class="step-btn" data-step="2"><span>2</span> Imóvel</button>
+                <button type="button" class="step-btn" data-step="3"><span>3</span> Valores</button>
+                <button type="button" class="step-btn" data-step="4"><span>4</span> Garantia</button>
+              </nav>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progress-fill" style="width: 25%;"></div>
+              </div>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" id="progress-fill" style="width: 25%;"></div>
-            </div>
+            <button type="button" class="link-muted-btn" id="clear-draft-btn" aria-label="Limpar campos" title="Limpar campos">
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m3.6 14.2 10.6-11a1.8 1.8 0 0 1 2.6 0l4.1 4a1.8 1.8 0 0 1 0 2.5L10.7 20H8l-4.4-3.5a1.6 1.6 0 0 1 0-2.3ZM8.6 9l6.5 6.4M10 20h11"/>
+              </svg>
+              <span>Limpar<span class="clear-detail"> campos</span></span>
+            </button>
           </div>
-
-          <nav class="stepper" aria-label="Etapas do preenchimento">
-            <button type="button" class="step-btn active" data-step="1"><span>1</span> Partes</button>
-            <button type="button" class="step-btn" data-step="2"><span>2</span> Imóvel</button>
-            <button type="button" class="step-btn" data-step="3"><span>3</span> Valores</button>
-            <button type="button" class="step-btn" data-step="4"><span>4</span> Garantia</button>
-          </nav>
 
           <form id="contract-form" novalidate>
             <!-- ETAPA 1: PARTES (LOCADOR E LOCATÁRIO) -->
@@ -61,8 +64,8 @@
               <div class="card">
                 <div class="card-head card-head-row">
                   <div>
-                    <h2>Locador (Proprietário)</h2>
-                    <p>Quem está alugando o imóvel.</p>
+                    <h2>Locador</h2>
+                    <p>Proprietário do imóvel</p>
                   </div>
                   <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locador">
                     <label class="seg-option">
@@ -116,8 +119,8 @@
               <div class="card">
                 <div class="card-head card-head-row">
                   <div>
-                    <h2>Locatário (Inquilino)</h2>
-                    <p>Quem vai residir no imóvel.</p>
+                    <h2>Locatário</h2>
+                    <p>Inquilino do imóvel</p>
                   </div>
                   <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locatário">
                     <label class="seg-option">
@@ -177,7 +180,7 @@
             <div class="form-step" data-step-panel="2">
               <div class="card">
                 <div class="card-head">
-                  <h2>Dados do Imóvel</h2>
+                  <h2>Dados do imóvel</h2>
                   <p>Informe o CEP para preencher o endereço automaticamente ou digite manualmente.</p>
                 </div>
                 <div class="field-grid">
@@ -239,7 +242,7 @@
 
               <div class="card">
                 <div class="card-head">
-                  <h2>Características e Regras do Imóvel</h2>
+                  <h2>Características e regras do imóvel</h2>
                   <p>Defina garagem, mobília e política para animais de estimação.</p>
                 </div>
                 <div class="field-grid">
@@ -293,7 +296,7 @@
             <div class="form-step" data-step-panel="3">
               <div class="card">
                 <div class="card-head">
-                  <h2>Valores, Prazo e Pagamento</h2>
+                  <h2>Valores, prazo e pagamento</h2>
                   <p>Valor por extenso e data final são calculados automaticamente.</p>
                 </div>
                 <div class="field-grid">
@@ -399,8 +402,8 @@
             <div class="form-step" data-step-panel="4">
               <div class="card">
                 <div class="card-head">
-                  <h2>Garantia Locatícia (Art. 37 da Lei nº 8.245/1991)</h2>
-                  <p>Selecione estritamente 1 modalidade de garantia para este contrato.</p>
+                  <h2>Garantia locatícia</h2>
+                  <p>Escolha uma única modalidade de garantia (art. 37 da Lei nº 8.245/1991).</p>
                 </div>
 
                 <div class="radio-cards" role="radiogroup" aria-label="Modalidade de garantia">
@@ -531,7 +534,7 @@
 
               <div class="card">
                 <div class="card-head">
-                  <h2>Anexo de Vistoria Inicial</h2>
+                  <h2>Anexo de vistoria inicial</h2>
                   <p>Escolha como deseja gerar o Termo de Vistoria incluso no pacote.</p>
                 </div>
                 <div class="radio-cards radio-cards-compact" role="radiogroup" aria-label="Modo do Termo de Vistoria">
@@ -617,8 +620,8 @@
         <aside class="preview-column" id="preview-section" aria-label="Prévia do contrato em tempo real">
           <div class="preview-sticky">
             <div class="preview-toolbar">
-              <span>Prévia A4 em tempo real</span>
-              <span class="live-dot">Atualiza ao digitar</span>
+              <h2>Prévia do contrato</h2>
+              <span>Atualiza ao digitar</span>
             </div>
             <div id="preview-container">
               <div class="doc-sheet">
@@ -634,7 +637,7 @@
   <!-- BARRA FLUTUANTE MOBILE (< 1024px) -->
   <div class="mobile-sticky-bar" aria-label="Ações rápidas">
     <button type="button" class="btn btn-secondary mobile-bar-btn" id="mobile-preview-btn">Ver prévia</button>
-    <button type="button" class="btn btn-cta mobile-bar-btn" id="mobile-unlock-btn">Desbloquear PDF — {{ settings.price_formatted }}</button>
+    <button type="button" class="btn btn-cta mobile-bar-btn" id="mobile-unlock-btn">Desbloquear PDF <span>{{ settings.price_formatted }}</span></button>
   </div>
 
   <!-- MODAL PIX -->
@@ -642,7 +645,7 @@
     <div class="modal-backdrop" id="pix-modal-backdrop"></div>
     <div class="modal-dialog">
       <button type="button" class="modal-close" id="pix-modal-close" aria-label="Fechar">×</button>
-      <span class="pill-trust">Pagamento único via Pix</span>
+      <span class="payment-label">Pagamento único via Pix</span>
       <h2 id="pix-modal-title">Escaneie o QR Code para liberar seus PDFs</h2>
       <p class="modal-sub">Assim que o Pix for confirmado, você será redirecionado automaticamente para a página de download.</p>
 
