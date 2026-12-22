@@ -512,3 +512,89 @@ def test_pj_plus_fiador_pdf_generation(client: TestClient):
     assert len(pdf_resp.content) > 6000
 
 
+def test_google_ads_base_tag_conversion_csp_and_no_secret_leak(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "gads.db"))
+    monkeypatch.setenv("PAYMENT_MODE", "mock")
+    monkeypatch.setenv("PRICE_BRL", "19.90")
+    monkeypatch.setenv("GOOGLE_ADS_TAG_ID", "AW-18649485958")
+    monkeypatch.setenv("GOOGLE_ADS_CONVERSION_LABEL", "p_ygCKC6tNIdEIal4rxF")
+    monkeypatch.setenv("MP_ACCESS_TOKEN", "SECRET_MP_TOKEN_DO_NOT_LEAK")
+    monkeypatch.setenv("MP_WEBHOOK_SECRET", "SECRET_MP_WEBHOOK_DO_NOT_LEAK")
+    get_settings.cache_clear()
+    rate_limiter.reset()
+
+    app = create_app()
+    with TestClient(app) as c:
+        # 1. Tag base no <head> de todas as páginas HTML sem duplicação
+        for path in ("/", "/termos", "/privacidade"):
+            r = c.get(path)
+            assert r.status_code == 200
+            head_html = r.text.split("</head>", 1)[0]
+            assert (
+                '<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18649485958"></script>'
+                in head_html
+            )
+            assert "gtag('config', 'AW-18649485958');" in head_html
+            assert r.text.count("googletagmanager.com/gtag/js") == 1
+            assert "data-gads-send-to" not in r.text
+            assert "SECRET_MP_TOKEN_DO_NOT_LEAK" not in r.text
+            assert "SECRET_MP_WEBHOOK_DO_NOT_LEAK" not in r.text
+
+            csp = r.headers["content-security-policy"]
+            assert "https://www.googletagmanager.com" in csp
+            assert "https://www.googleadservices.com" in csp
+            assert "https://googleads.g.doubleclick.net" in csp
+            assert "https://pagead2.googlesyndication.com" in csp
+            assert "https://ad.doubleclick.net" in csp
+            assert "frame-src https://www.googletagmanager.com" in csp
+
+        # 2. Pedido pending NÃO dispara conversão
+        create_resp = c.post("/api/orders", json=_valid_order_payload())
+        assert create_resp.status_code == 201
+        token = create_resp.json()["token"]
+        pending_page = c.get(f"/pedido/{token}")
+        assert pending_page.status_code == 200
+        assert pending_page.text.count("googletagmanager.com/gtag/js") == 1
+        assert "data-gads-send-to" not in pending_page.text
+
+        # 3. Pedido approved expõe dados públicos de conversão 1x e sem duplicar tag base
+        assert c.post(f"/api/mock/orders/{token}/approve").status_code == 200
+        paid_page = c.get(f"/pedido/{token}")
+        assert paid_page.status_code == 200
+        assert paid_page.text.count("googletagmanager.com/gtag/js") == 1
+        assert 'data-gads-send-to="AW-18649485958/p_ygCKC6tNIdEIal4rxF"' in paid_page.text
+        assert 'data-gads-value="19.90"' in paid_page.text
+        assert 'data-gads-transaction-id="mock_' in paid_page.text
+        assert "SECRET_MP_TOKEN_DO_NOT_LEAK" not in paid_page.text
+
+        # 4. Após conversion-tracked (simulando F5), não renderiza novamente
+        assert c.post(f"/api/orders/{token}/conversion-tracked").status_code == 200
+        reloaded_page = c.get(f"/pedido/{token}")
+        assert "data-gads-send-to" not in reloaded_page.text
+
+    get_settings.cache_clear()
+
+
+def test_google_ads_empty_or_invalid_tag_renders_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    for bad_val in ("", 'AW-123"><script>alert(1)</script>', "GTM-INVALID"):
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "empty_gads.db"))
+        monkeypatch.setenv("PAYMENT_MODE", "mock")
+        monkeypatch.setenv("GOOGLE_ADS_TAG_ID", bad_val)
+        monkeypatch.setenv("GOOGLE_ADS_CONVERSION_LABEL", "p_ygCKC6tNIdEIal4rxF")
+        get_settings.cache_clear()
+
+        app = create_app()
+        with TestClient(app) as c:
+            r = c.get("/")
+            assert r.status_code == 200
+            assert "googletagmanager.com" not in r.text
+            assert "gtag(" not in r.text
+            assert "alert(1)" not in r.text
+    get_settings.cache_clear()
+
+
+

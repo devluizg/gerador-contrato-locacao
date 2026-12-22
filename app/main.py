@@ -155,18 +155,44 @@ def create_app() -> FastAPI:
         script_src = "'self'"
         connect_src = "'self' https://viacep.com.br"
         img_src = "'self' data:"
+        frame_src = "'none'"
         if settings.google_ads_id:
-            script_src += " https://www.googletagmanager.com 'unsafe-inline'"
-            connect_src += " https://www.google-analytics.com https://www.googleadservices.com"
-            img_src += " https://www.google.com https://googleads.g.doubleclick.net"
+            script_src += (
+                " 'unsafe-inline'"
+                " https://www.googletagmanager.com"
+                " https://www.googleadservices.com"
+                " https://www.google.com"
+                " https://www.google.com.br"
+            )
+            connect_src += (
+                " https://www.google-analytics.com"
+                " https://www.googleadservices.com"
+                " https://www.googletagmanager.com"
+                " https://googleads.g.doubleclick.net"
+                " https://pagead2.googlesyndication.com"
+                " https://ad.doubleclick.net"
+                " https://www.google.com"
+                " https://www.google.com.br"
+            )
+            img_src += (
+                " https://www.google.com"
+                " https://www.google.com.br"
+                " https://www.googletagmanager.com"
+                " https://googleads.g.doubleclick.net"
+                " https://pagead2.googlesyndication.com"
+                " https://ad.doubleclick.net"
+            )
+            frame_src = "https://www.googletagmanager.com"
 
         csp = (
             f"default-src 'self'; "
             f"script-src {script_src}; "
+            f"script-src-elem {script_src}; "
             f"style-src 'self' 'unsafe-inline'; "
             f"img-src {img_src}; "
             f"font-src 'self' data:; "
             f"connect-src {connect_src}; "
+            f"frame-src {frame_src}; "
             f"frame-ancestors 'none'; "
             f"base-uri 'self'; "
             f"form-action 'self';"

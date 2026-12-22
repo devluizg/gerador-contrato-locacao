@@ -7,22 +7,7 @@
   <title>Seu Pedido — {{ settings.app_name }}</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/style.css">
-  {% if settings.google_ads_id and settings.google_ads_conversion_label and order.status == "approved" and order.conversion_fired == 0 %}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.google_ads_id }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '{{ settings.google_ads_id }}');
-    gtag('event', 'conversion', {
-      'send_to': '{{ settings.google_ads_id }}/{{ settings.google_ads_conversion_label }}',
-      'value': {{ "%.2f"|format(order.amount_cents / 100.0) }},
-      'currency': 'BRL',
-      'transaction_id': '{{ order.id }}'
-    });
-    fetch('/api/orders/{{ order.access_token }}/conversion-tracked', { method: 'POST', keepalive: true }).catch(function(){});
-  </script>
-  {% endif %}
+  {% include "partials/google_tag.html" %}
 </head>
 <body>
   <header class="site-header">
@@ -37,7 +22,7 @@
 
   <main class="container order-page">
     {% if order.status == "approved" %}
-    <div class="card order-card paid">
+    <div class="card order-card paid"{% if settings.google_ads_send_to and order.conversion_fired == 0 %} data-gads-send-to="{{ settings.google_ads_send_to }}" data-gads-value="{{ '%.2f'|format(order.amount_cents / 100.0) }}" data-gads-transaction-id="{{ order.provider_payment_id or order.id }}" data-gads-token="{{ order.access_token }}"{% endif %}>
       <div class="status-badge success">Pagamento Pix confirmado</div>
       <h1>Seus documentos estão prontos para download</h1>
       <p class="order-meta">

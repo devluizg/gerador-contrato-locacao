@@ -154,6 +154,48 @@
     });
   }
 
+  function trackPurchaseConversion({ sendTo, value, transactionId }) {
+    if (!sendTo || !transactionId || typeof window.gtag !== "function") return;
+
+    const storageKey = `gads_conv_sent_${transactionId}`;
+    try {
+      if (window.localStorage.getItem(storageKey) === "1") return;
+    } catch (_) {
+      // Segue sem bloquear caso localStorage esteja indisponível
+    }
+
+    const numericValue = Number(value);
+    window.gtag("event", "conversion", {
+      send_to: sendTo,
+      value: Number.isFinite(numericValue) ? numericValue : 0,
+      currency: "BRL",
+      transaction_id: String(transactionId),
+    });
+
+    try {
+      window.localStorage.setItem(storageKey, "1");
+    } catch (_) {}
+  }
+
+  // Página de pedido aprovado (/pedido/{token}): dispara conversão 1x por transaction_id
+  const approvedCard = document.querySelector("[data-gads-send-to]");
+  if (approvedCard) {
+    const sendTo = approvedCard.getAttribute("data-gads-send-to");
+    const value = approvedCard.getAttribute("data-gads-value");
+    const transactionId = approvedCard.getAttribute("data-gads-transaction-id");
+    const convToken = approvedCard.getAttribute("data-gads-token");
+
+    trackPurchaseConversion({ sendTo, value, transactionId });
+
+    if (convToken) {
+      fetch("/api/orders/" + encodeURIComponent(convToken) + "/conversion-tracked", {
+        method: "POST",
+        keepalive: true,
+      }).catch(function () {});
+    }
+    return;
+  }
+
   // Página de pedido pendente (/pedido/{token})
   const pendingCard = document.querySelector("[data-pending-token]");
   if (pendingCard) {

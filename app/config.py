@@ -1,9 +1,23 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from functools import lru_cache
+
+_GOOGLE_ADS_TAG_RE = re.compile(r"^AW-[A-Za-z0-9]+$")
+_GOOGLE_ADS_LABEL_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def _validate_google_ads_tag_id(raw: str | None) -> str:
+    val = (raw or "").strip()
+    return val if _GOOGLE_ADS_TAG_RE.fullmatch(val) else ""
+
+
+def _validate_google_ads_label(raw: str | None) -> str:
+    val = (raw or "").strip()
+    return val if _GOOGLE_ADS_LABEL_RE.fullmatch(val) else ""
 
 
 def _parse_bool(value: str | None, default: bool = False) -> bool:
@@ -69,6 +83,12 @@ class Settings:
     def is_mock_payment(self) -> bool:
         return self.payment_mode == "mock"
 
+    @property
+    def google_ads_send_to(self) -> str:
+        if self.google_ads_id and self.google_ads_conversion_label:
+            return f"{self.google_ads_id}/{self.google_ads_conversion_label}"
+        return ""
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
@@ -123,12 +143,12 @@ def get_settings() -> Settings:
         mercadopago_webhook_secret=mp_secret,
         lgpd_retention_days=retention_days,
         rate_limit_per_minute=rate_limit,
-        google_ads_id=(
-            os.getenv("GOOGLE_ADS_TAG_ID")
-            or os.getenv("GOOGLE_ADS_ID")
-            or ""
-        ).strip(),
-        google_ads_conversion_label=os.getenv("GOOGLE_ADS_CONVERSION_LABEL", "").strip(),
+        google_ads_id=_validate_google_ads_tag_id(
+            os.getenv("GOOGLE_ADS_TAG_ID") or os.getenv("GOOGLE_ADS_ID")
+        ),
+        google_ads_conversion_label=_validate_google_ads_label(
+            os.getenv("GOOGLE_ADS_CONVERSION_LABEL")
+        ),
         support_email=os.getenv("SUPPORT_EMAIL", "contato@seudominio.com.br").strip(),
         trust_proxy_headers=_parse_bool(os.getenv("TRUST_PROXY_HEADERS"), default=True),
     )
