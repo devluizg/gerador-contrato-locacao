@@ -143,94 +143,6 @@
     return partes.join(" e ");
   }
 
-  function copyToClipboard(text, btn) {
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(function () {
-      const original = btn.textContent;
-      btn.textContent = "Copiado!";
-      setTimeout(function () {
-        btn.textContent = original;
-      }, 2000);
-    });
-  }
-
-  function trackPurchaseConversion({ sendTo, value, transactionId }) {
-    if (!sendTo || !transactionId || typeof window.gtag !== "function") return;
-
-    const storageKey = `gads_conv_sent_${transactionId}`;
-    try {
-      if (window.localStorage.getItem(storageKey) === "1") return;
-    } catch (_) {
-      // Segue sem bloquear caso localStorage esteja indisponível
-    }
-
-    const numericValue = Number(value);
-    window.gtag("event", "conversion", {
-      send_to: sendTo,
-      value: Number.isFinite(numericValue) ? numericValue : 0,
-      currency: "BRL",
-      transaction_id: String(transactionId),
-    });
-
-    try {
-      window.localStorage.setItem(storageKey, "1");
-    } catch (_) {}
-  }
-
-  // Página de pedido aprovado (/pedido/{token}): dispara conversão 1x por transaction_id
-  const approvedCard = document.querySelector("[data-gads-send-to]");
-  if (approvedCard) {
-    const sendTo = approvedCard.getAttribute("data-gads-send-to");
-    const value = approvedCard.getAttribute("data-gads-value");
-    const transactionId = approvedCard.getAttribute("data-gads-transaction-id");
-    const convToken = approvedCard.getAttribute("data-gads-token");
-
-    trackPurchaseConversion({ sendTo, value, transactionId });
-
-    if (convToken) {
-      fetch("/api/orders/" + encodeURIComponent(convToken) + "/conversion-tracked", {
-        method: "POST",
-        keepalive: true,
-      }).catch(function () {});
-    }
-    return;
-  }
-
-  // Página de pedido pendente (/pedido/{token})
-  const pendingCard = document.querySelector("[data-pending-token]");
-  if (pendingCard) {
-    const token = pendingCard.getAttribute("data-pending-token");
-    const copyBtn = document.getElementById("order-copy-btn");
-    const codeInput = document.getElementById("order-pix-code");
-    if (copyBtn && codeInput) {
-      copyBtn.addEventListener("click", function () {
-        copyToClipboard(codeInput.value, copyBtn);
-      });
-    }
-    const mockBtn = document.getElementById("order-mock-approve-btn");
-    if (mockBtn) {
-      mockBtn.addEventListener("click", async function () {
-        mockBtn.disabled = true;
-        mockBtn.textContent = "Aprovando...";
-        const resp = await fetch("/api/mock/orders/" + encodeURIComponent(token) + "/approve", { method: "POST" });
-        if (resp.ok) window.location.reload();
-        else {
-          mockBtn.disabled = false;
-          mockBtn.textContent = "Simular pagamento aprovado (modo teste)";
-        }
-      });
-    }
-    setInterval(async function () {
-      try {
-        const resp = await fetch("/api/orders/" + encodeURIComponent(token) + "/status");
-        if (!resp.ok) return;
-        const data = await resp.json();
-        if (data.status === "approved") window.location.reload();
-      } catch (_err) {}
-    }, 3000);
-    return;
-  }
-
   // Página principal
   const form = document.getElementById("contract-form");
   if (!form) return;
@@ -255,8 +167,6 @@
 
   let currentStep = 1;
   let previewTimer = null;
-  let pollTimer = null;
-  let activeOrderToken = null;
   let foroManuallyEdited = false;
 
   function getRadioVal(name) {
@@ -264,17 +174,27 @@
     return checked ? checked.value : "";
   }
 
-  function showStep(stepNum) {
+  function showStep(stepNum, scroll = true) {
+    hideFormError();
     currentStep = stepNum;
     stepPanels.forEach(function (panel) {
       panel.classList.toggle("active", Number(panel.dataset.stepPanel) === stepNum);
     });
     stepBtns.forEach(function (btn) {
-      btn.classList.toggle("active", Number(btn.dataset.step) === stepNum);
+      const active = Number(btn.dataset.step) === stepNum;
+      btn.classList.toggle("active", active);
+      if (active) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
     });
+    const label = document.getElementById("mobile-action-label");
+    if (label) label.textContent = stepNum === 4 ? "Desbloquear PDF" : "Continuar";
+    mobileUnlockBtn.classList.toggle("is-checkout", stepNum === 4);
     if (progressLabel) progressLabel.textContent = STEP_TITLES[stepNum] || ("Etapa " + stepNum + " de 4");
     if (progressFill) progressFill.style.width = (stepNum * 25) + "%";
-    window.scrollTo({ top: document.getElementById("gerador").offsetTop - 72, behavior: "smooth" });
+    if (scroll) {
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+      window.scrollTo({ top: document.getElementById("gerador").offsetTop - 72, behavior: motion });
+    }
   }
 
   // PF / PJ toggle para Locador e Locatário
@@ -480,85 +400,110 @@
     });
   });
 
-  // Validação por etapa
-  function validateStep(stepNum) {
-    const panel = document.querySelector('.form-step[data-step-panel="' + stepNum + '"]');
-    if (!panel) return true;
-    let valid = true;
-    const inputs = panel.querySelectorAll("input[required], select[required]");
-    inputs.forEach(function (el) {
-      if (el.closest(".hidden")) return;
-      el.classList.remove("is-invalid");
-      if (el.type === "checkbox") {
-        if (!el.checked) {
-          el.classList.add("is-invalid");
-          valid = false;
-        }
-      } else if (!el.value || !el.value.trim()) {
-        el.classList.add("is-invalid");
-        valid = false;
-      } else if (el.dataset.mask === "cpf_cnpj") {
-        const prefix = el.id.startsWith("locador") ? "locador" : "locatario";
-        const tipo = getRadioVal(prefix + ".tipo_pessoa") || "PF";
-        const ok = tipo === "PJ" ? isValidCnpj(el.value) : isValidCpf(el.value);
-        if (!ok) {
-          el.classList.add("is-invalid");
-          valid = false;
-        }
-      } else if (el.dataset.mask === "cep" && onlyDigits(el.value).length !== 8) {
-        el.classList.add("is-invalid");
-        valid = false;
-      } else if (el.id === "valor_aluguel" && parseMoney(el.value) <= 0) {
-        el.classList.add("is-invalid");
-        valid = false;
-      }
-    });
+  // Os erros acompanham os campos, mesmo quando a etapa anterior precisa ser revista.
+  function clearFieldError(el) {
+    el.classList.remove("is-invalid");
+    el.removeAttribute("aria-invalid");
+    const hint = document.getElementById(el.id + "-error");
+    if (hint) {
+      hint.remove();
+      el.removeAttribute("aria-describedby");
+    }
+  }
 
-    if (stepNum === 4) {
-      const garantiaTipo = getRadioVal("garantia.tipo");
-      const aluguel = parseMoney(aluguelInput.value);
-      caucaoInput.classList.remove("is-invalid");
-      if (garantiaTipo === "caucao" && caucaoInput.value.trim()) {
-        const c = parseMoney(caucaoInput.value);
-        if (c > aluguel * 3 || c <= 0) {
-          caucaoInput.classList.add("is-invalid");
-          valid = false;
-        }
-      }
-      if (garantiaTipo === "fiador") {
-        const fNome = document.getElementById("fiador_nome");
-        const fCpf = document.getElementById("fiador_cpf");
-        const fEnd = document.getElementById("fiador_endereco");
-        [fNome, fCpf, fEnd].forEach(function (el) { el.classList.remove("is-invalid"); });
-        if (fNome.value.trim().length < 3) { fNome.classList.add("is-invalid"); valid = false; }
-        if (!isValidCpf(fCpf.value)) { fCpf.classList.add("is-invalid"); valid = false; }
-        if (fEnd.value.trim().length < 5) { fEnd.classList.add("is-invalid"); valid = false; }
+  function fieldError(el) {
+    const value = el.value.trim();
+    if (el.type === "checkbox") return el.checked ? "" : "Aceite os termos para continuar.";
+    if (el.validity.badInput) return "Confira o valor informado.";
+    if (!value) return el.required ? "Preencha este campo." : "";
+    if (el.minLength > 0 && value.length < el.minLength) return "Informe pelo menos " + el.minLength + " caracteres.";
+    if (el.dataset.mask === "cpf_cnpj") {
+      const prefix = el.id.startsWith("locador") ? "locador" : "locatario";
+      const pj = getRadioVal(prefix + ".tipo_pessoa") === "PJ";
+      if (pj ? !isValidCnpj(value) : !isValidCpf(value)) return pj ? "Confira o CNPJ." : "Confira o CPF.";
+      if (prefix === "locatario" && onlyDigits(value) === onlyDigits(form.elements["locador.documento"].value)) {
+        return "Use documentos diferentes para locador e locatário.";
       }
     }
+    if (el.dataset.mask === "cpf" && !isValidCpf(value)) return "Confira o CPF.";
+    if (el.dataset.mask === "cep" && onlyDigits(value).length !== 8) return "Informe os oito dígitos do CEP.";
+    if (el.id === "valor_aluguel" && parseMoney(value) <= 0) return "Informe um aluguel maior que zero.";
+    if (el === caucaoInput && (parseMoney(value) <= 0 || parseMoney(value) > parseMoney(aluguelInput.value) * 3)) {
+      return "A caução deve ser positiva e de até três aluguéis.";
+    }
+    if (el.type === "email" && (el.validity.typeMismatch || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))) {
+      return "Informe um e-mail válido para o recibo.";
+    }
+    if (el.validity.rangeUnderflow || el.validity.rangeOverflow) return "Use um valor entre " + el.min + " e " + el.max + ".";
+    return "";
+  }
+
+  function validateStep(stepNum) {
+    const panel = document.querySelector('.form-step[data-step-panel="' + stepNum + '"]');
+    let valid = true;
+    panel.querySelectorAll(".field input, .field select").forEach(function (el) {
+      clearFieldError(el);
+      if (el.closest(".hidden")) return;
+      const message = fieldError(el);
+      if (!message) return;
+      valid = false;
+      const hint = document.createElement("small");
+      hint.id = el.id + "-error";
+      hint.className = "field-error";
+      hint.textContent = message;
+      el.closest(".field").appendChild(hint);
+      el.classList.add("is-invalid");
+      el.setAttribute("aria-invalid", "true");
+      el.setAttribute("aria-describedby", hint.id);
+    });
     return valid;
   }
 
+  function showStepError(stepNum) {
+    showStep(stepNum, false);
+    showFormError("Confira os campos destacados na etapa " + stepNum + " para continuar.");
+    const first = form.querySelector('.form-step.active [aria-invalid="true"]');
+    if (first) {
+      first.focus({ preventScroll: true });
+      const field = first.closest(".field");
+      const span = field.getBoundingClientRect().bottom - errorBanner.getBoundingClientRect().top;
+      if (span < window.innerHeight - 180) errorBanner.scrollIntoView({ block: "start" });
+      else field.scrollIntoView({ block: "center" });
+    }
+  }
+
+  form.addEventListener("input", function (evt) {
+    if (evt.target.hasAttribute("aria-invalid")) clearFieldError(evt.target);
+    hideFormError();
+  });
+  form.addEventListener("reset", function () {
+    form.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
+    showStep(1);
+  });
+
+  function advanceTo(target) {
+    for (let step = currentStep; step < target; step++) {
+      if (!validateStep(step)) {
+        showStepError(step);
+        return;
+      }
+      recordStepCompletion(step);
+    }
+    showStep(target);
+  }
+
   stepBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () { showStep(Number(btn.dataset.step)); });
+    btn.addEventListener("click", function () { advanceTo(Number(btn.dataset.step)); });
   });
   document.querySelectorAll("[data-next-step]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      if (validateStep(currentStep)) showStep(Number(btn.dataset.nextStep));
-    });
+    btn.addEventListener("click", function () { advanceTo(Number(btn.dataset.nextStep)); });
   });
   document.querySelectorAll("[data-prev-step]").forEach(function (btn) {
     btn.addEventListener("click", function () { showStep(Number(btn.dataset.prevStep)); });
   });
 
   function triggerCheckoutFlow() {
-    for (let s = 1; s <= 4; s++) {
-      if (!validateStep(s)) {
-        showStep(s);
-        showFormError("Preencha os campos obrigatórios destacados na etapa " + s + " para gerar o Pix.");
-        return;
-      }
-    }
-    showStep(4);
+    if (submitBtn.disabled) return;
     if (typeof form.requestSubmit === "function") form.requestSubmit();
     else submitBtn.click();
   }
@@ -574,8 +519,80 @@
     });
   }
   if (mobileUnlockBtn) {
-    mobileUnlockBtn.addEventListener("click", triggerCheckoutFlow);
+    mobileUnlockBtn.addEventListener("click", function () {
+      if (currentStep < 4) advanceTo(currentStep + 1);
+      else triggerCheckoutFlow();
+    });
   }
+
+  // O UUID representa um preenchimento, não uma pessoa. Nunca concede acesso ao pedido.
+  const funnelKey = "lp_funnel_v1";
+  let funnel = null;
+  const recorded = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(funnelKey));
+    if (saved && saved.until > Date.now() && typeof saved.id === "string") funnel = saved;
+    else localStorage.removeItem(funnelKey);
+  } catch (_) {}
+
+  function saveFunnel() {
+    try {
+      if (funnel) localStorage.setItem(funnelKey, JSON.stringify(funnel));
+      else localStorage.removeItem(funnelKey);
+    } catch (_) {}
+  }
+
+  function forgetFunnel() {
+    recorded.clear();
+    funnel = null;
+    saveFunnel();
+  }
+
+  function recordEvent(event) {
+    if (!funnel) {
+      if (!window.crypto?.randomUUID) return;
+      funnel = { id: window.crypto.randomUUID(), until: Date.now() + 48 * 3600000 };
+      saveFunnel();
+    }
+    if (recorded.has(event)) return;
+    recorded.add(event);
+    const id = funnel.id;
+    fetch("/api/funnel/events", {
+      method: "POST", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ funnel_id: id, event }),
+    }).then((res) => {
+      if (!res.ok && funnel?.id === id) recorded.delete(event);
+    }).catch(() => { if (funnel?.id === id) recorded.delete(event); });
+  }
+
+  function recordFormStart() {
+    if (funnel?.hasOrder || funnel?.until <= Date.now()) forgetFunnel();
+    recordEvent("form_started");
+  }
+
+  function recordStepCompletion(step) {
+    recordEvent("form_started");
+    recordEvent("step_" + step + "_completed");
+  }
+
+  // A etapa 4 também contém garantia e vistoria. Só contamos o checkout
+  // quando a área de pagamento aparece ou o comprador interage com ela.
+  const checkout = form.querySelector(".checkout-card");
+  if (checkout) {
+    checkout.addEventListener("focusin", () => recordEvent("checkout_started"));
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (currentStep === 4 && entries.some((entry) => entry.isIntersecting)) {
+          recordEvent("checkout_started");
+        }
+      }, { rootMargin: "0px 0px -76px 0px" });
+      observer.observe(checkout);
+    }
+  }
+
+  form.addEventListener("input", recordFormStart);
+  form.addEventListener("change", recordFormStart);
 
   // Autosave localStorage
   function saveDraft() {
@@ -625,7 +642,8 @@
   const clearDraftBtn = document.getElementById("clear-draft-btn");
   if (clearDraftBtn) {
     clearDraftBtn.addEventListener("click", function () {
-      localStorage.removeItem(DRAFT_KEY);
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      forgetFunnel();
       foroManuallyEdited = false;
       form.reset();
       restoreDraft();
@@ -788,63 +806,11 @@
     };
   }
 
-  // Modal Pix
-  const pixModal = document.getElementById("pix-modal");
-  const pixModalClose = document.getElementById("pix-modal-close");
-  const pixModalBackdrop = document.getElementById("pix-modal-backdrop");
-  const pixQrImage = document.getElementById("pix-qr-image");
-  const pixCodeInput = document.getElementById("pix-code-input");
-  const pixCopyBtn = document.getElementById("pix-copy-btn");
-  const pixStatusText = document.getElementById("pix-status-text");
-  const mockApproveBox = document.getElementById("mock-approve-box");
-  const mockApproveBtn = document.getElementById("mock-approve-btn");
-
-  function closePixModal() {
-    pixModal.classList.add("hidden");
-    clearInterval(pollTimer);
-  }
-  pixModalClose.addEventListener("click", closePixModal);
-  pixModalBackdrop.addEventListener("click", closePixModal);
-  pixCopyBtn.addEventListener("click", function () { copyToClipboard(pixCodeInput.value, pixCopyBtn); });
-
-  function startPolling(token, orderUrl) {
-    clearInterval(pollTimer);
-    pollTimer = setInterval(async function () {
-      try {
-        const resp = await fetch("/api/orders/" + encodeURIComponent(token) + "/status");
-        if (!resp.ok) return;
-        const data = await resp.json();
-        if (data.status === "approved") {
-          clearInterval(pollTimer);
-          pixStatusText.textContent = "Pagamento confirmado! Redirecionando...";
-          window.location.href = orderUrl;
-        }
-      } catch (_err) {}
-    }, 3000);
-  }
-
-  mockApproveBtn.addEventListener("click", async function () {
-    if (!activeOrderToken) return;
-    mockApproveBtn.disabled = true;
-    mockApproveBtn.textContent = "Confirmando...";
-    try {
-      const resp = await fetch("/api/mock/orders/" + encodeURIComponent(activeOrderToken) + "/approve", { method: "POST" });
-      if (resp.ok) {
-        const data = await resp.json();
-        window.location.href = data.order_url;
-      } else {
-        mockApproveBtn.disabled = false;
-        mockApproveBtn.textContent = "Simular pagamento aprovado (modo teste)";
-      }
-    } catch (_err) {
-      mockApproveBtn.disabled = false;
-      mockApproveBtn.textContent = "Simular pagamento aprovado (modo teste)";
-    }
-  });
-
   function showFormError(message) {
     errorBanner.textContent = message;
     errorBanner.classList.remove("hidden");
+    errorBanner.focus({ preventScroll: true });
+    errorBanner.scrollIntoView({ block: "center" });
   }
   function hideFormError() {
     errorBanner.classList.add("hidden");
@@ -853,24 +819,30 @@
 
   form.addEventListener("submit", async function (evt) {
     evt.preventDefault();
+    if (submitBtn.disabled) return;
     hideFormError();
 
     for (let s = 1; s <= 4; s++) {
       if (!validateStep(s)) {
-        showStep(s);
-        showFormError("Revise os campos destacados em vermelho na etapa " + s + " antes de gerar o Pix.");
+        showStepError(s);
         return;
       }
+      if (s < 4) recordStepCompletion(s);
     }
 
+    recordEvent("checkout_started");
     submitBtn.disabled = true;
+    mobileUnlockBtn.disabled = true;
     const originalText = submitBtn.textContent;
     submitBtn.textContent = "Gerando Pix...";
 
     try {
       const resp = await fetch("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(funnel ? { "X-Funnel-ID": funnel.id } : {}),
+        },
         body: JSON.stringify(buildOrderPayload()),
       });
       const data = await resp.json();
@@ -887,17 +859,17 @@
         return;
       }
 
-      activeOrderToken = data.token;
-      pixQrImage.src = data.qr_code_base64 || "";
-      pixCodeInput.value = data.qr_code || "";
-      pixStatusText.textContent = "Aguardando confirmação do pagamento...";
-      mockApproveBox.classList.toggle("hidden", data.payment_mode !== "mock");
-      pixModal.classList.remove("hidden");
-      startPolling(data.token, data.order_url);
+      if (funnel) {
+        funnel.hasOrder = true;
+        saveFunnel();
+      }
+      const shown = new CustomEvent("pix-created", { detail: data, cancelable: true });
+      if (document.dispatchEvent(shown)) window.location.assign(data.order_url);
     } catch (_err) {
       showFormError("Erro de conexão ao gerar cobrança Pix. Tente novamente.");
     } finally {
       submitBtn.disabled = false;
+      mobileUnlockBtn.disabled = false;
       submitBtn.textContent = originalText;
     }
   });

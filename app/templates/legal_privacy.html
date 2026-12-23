@@ -25,14 +25,19 @@
       <p class="legal-updated">Em conformidade com a Lei nº 13.709/2018 (LGPD)</p>
 
       <h2>1. Minimização de Dados e Ausência de Cadastro</h2>
-      <p>O <strong>{{ settings.app_name }}</strong> não exige criação de conta, senha ou perfil de usuário. Coletamos estritamente os dados preenchidos no formulário com a finalidade exclusiva de gerar os documentos solicitados e processar o pagamento via Pix.</p>
+      <p>O <strong>{{ settings.app_name }}</strong> não exige criação de conta, senha ou perfil de usuário. Usamos os dados preenchidos no formulário para preparar a prévia e os documentos, processar o Pix e permitir a recuperação do pedido.</p>
 
       <h2>2. Armazenamento Temporário e Exclusão Automática</h2>
-      <p>Os dados do pedido são armazenados temporariamente em banco de dados isolado apenas para permitir a geração e o novo download dos arquivos PDF pelo link secreto do pedido. Todos os registros são <strong>excluídos automaticamente após {{ settings.lgpd_retention_days }} dias</strong>.</p>
-      <p>O rascunho preenchido antes do pagamento fica salvo apenas no navegador do próprio usuário (<code>localStorage</code>) e pode ser apagado a qualquer momento pelo botão "Limpar rascunho".</p>
+      <p>Mantemos os pedidos aprovados por até {{ settings.lgpd_retention_days }} dias a partir da criação e os pendentes ou expirados por até 48 horas, com limpeza diária. Durante esse período você pode usar o link privado do pedido para conferir o Pix ou baixar os PDFs liberados.</p>
+      <p>Ao gerar o Pix, este navegador guarda por até 48 horas um cookie de recuperação do último pedido. Quem usa o mesmo navegador pode abrir o pedido. Em um aparelho compartilhado, guarde o link em particular e escolha “Esquecer neste dispositivo” na página inicial. Essa opção remove o atalho, mas o link original continua válido.</p>
+      <p>O rascunho fica no armazenamento local do navegador até você usar “Limpar campos” ou apagar os dados do site. Limpar o rascunho e esquecer o pedido são ações independentes.</p>
 
-      <h2>3. Compartilhamento com Terceiros</h2>
-      <p>Não vendemos, alugamos ou compartilhamos seus dados pessoais com terceiros para fins de marketing. Para o processamento do pagamento Pix, são transmitidos ao provedor de pagamentos apenas o valor da transação, identificador do pedido e, quando informado, o e-mail do pagador.</p>
+      <h2>3. Pagamento e medição de uso</h2>
+      <p>O Mercado Pago recebe os dados necessários à cobrança, como o valor, a referência do pedido e o e-mail do pagador.</p>
+      <p>Para entender onde o preenchimento é interrompido, registramos as etapas concluídas, tentativas de pagamento, confirmação do Pix e primeiro download com data e um identificador aleatório. Esse identificador fica associado ao pedido quando ele é criado. A tabela de eventos não contém nomes, documentos, e-mail, código Pix nem o link de acesso. Os eventos seguem a limpeza diária após {{ settings.lgpd_retention_days }} dias.</p>
+      {% if settings.google_ads_id %}
+      <p>Usamos a tag do Google Ads para medir resultados dos anúncios. O Google pode usar cookies e identificadores de cliques. Ao confirmar uma compra, a tag recebe o identificador da transação, o valor e a moeda. Não enviamos o conteúdo do contrato como parte do evento de compra.</p>
+      {% endif %}
 
       <h2>4. Segurança</h2>
       <p>Os links de pedido utilizam tokens criptográficos aleatórios de alta entropia, cabeçalhos de segurança HTTP e proteção contra indexação em mecanismos de busca (<code>noindex</code>).</p>

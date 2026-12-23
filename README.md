@@ -71,3 +71,47 @@ Antes de ativar `PAYMENT_MODE=mercadopago`, verifique se a conta do Mercado Pago
      - Eventos: **Pagamentos (`payment`)**
    - Copie a assinatura secreta gerada e cole em `MP_WEBHOOK_SECRET` no Coolify.
 8. **Deploy:** clique em **Deploy** e valide `https://contratos.seudominio.com.br/health`.
+
+## 4. Retomada de pagamento
+
+O último pedido criado pode ser retomado por até 48 horas no mesmo navegador. A aplicação guarda o acesso em um cookie restrito a `/api`, com `HttpOnly`, `SameSite=Strict` e `Secure` em produção. Mantenha HTTPS e o volume SQLite persistente. Esse prazo não amplia a validade do código Pix.
+
+- Fechar o modal mantém a consulta de pagamento. Ao voltar do app do banco, a página consulta novamente o servidor. O botão **Já paguei** faz a mesma verificação, sem alterar o estado do pedido por conta própria.
+- A opção **Retomar Pix** reabre a cobrança pendente. Reenviar os mesmos dados no mesmo navegador reutiliza o último pedido pendente válido ou aprovado. Um código expirado não é oferecido para pagamento. A confirmação tardia ainda pode ser reconhecida.
+- Se o pagamento já tiver sido aprovado, a página inicial oferece acesso aos PDFs. **Esquecer neste dispositivo** remove o atalho. O link individual continua válido durante a retenção do pedido. Mantenha esse link privado. **Limpar campos** apaga o rascunho separadamente.
+- Em outro aparelho, após remover os cookies ou para acessar pedidos mais antigos, é necessário o link original. A atualização não cria cookies retroativamente para pedidos anteriores.
+
+## 5. Funil e conferência de conversões
+
+A inicialização cria a tabela `funnel_events` e adiciona a coluna opcional `orders.funnel_id` ao SQLite existente. Não é necessário recriar o banco. Os eventos passam a ser coletados com a nova versão. As etapas anteriores de pedidos antigos não são inferidas.
+
+Na raiz do projeto ou dentro do contêiner, com o mesmo `DATABASE_PATH` da aplicação, execute o relatório somente de leitura. Para obter todos os registros ainda disponíveis, omita as datas.
+
+```bash
+python -m app.funnel
+python -m app.funnel --from 2026-12-22 --to 2026-12-23
+```
+
+As duas datas são inclusivas, no horário de Brasília. A primeira parte conta preenchimentos distintos por etapa ocorrida no período. Um preenchimento iniciado na véspera pode avançar hoje. A segunda parte considera pedidos aprovados no período e mostra a situação atual da marca da tag e dos downloads. Inclui todas as origens de tráfego e, em bancos de teste, pedidos simulados.
+
+| Evento | Quando ocorre |
+| --- | --- |
+| `form_started` | Primeira edição ou avanço com dados válidos de um rascunho |
+| `step_1_completed`, `step_2_completed`, `step_3_completed` | Avanço após validar partes, imóvel e valores, respectivamente |
+| `checkout_started` | Área de pagamento visível na última etapa, interação com ela ou tentativa de envio |
+| `pix_generated` | Servidor registra a cobrança com código Pix |
+| `pix_failed` | Falha na criação da cobrança pelo provedor |
+| `payment_approved` | Servidor confirma o pagamento, inclusive por webhook sem o navegador aberto |
+| `pdf_downloaded` | Servidor gera e serve o primeiro PDF de um pedido pago. Não comprova que o cliente salvou o arquivo |
+
+O navegador envia apenas a etapa e um UUID aleatório, sem cookies, referências de navegação ou dados do contrato. O banco guarda a primeira ocorrência por preenchimento e evento. O UUID é associado ao pedido, expira no navegador após 48 horas e é renovado ao limpar os campos ou iniciar uma edição após criar um pedido. Os eventos seguem a limpeza diária de `DATA_RETENTION_DAYS`. Um funil pode registrar uma falha e depois uma cobrança bem-sucedida.
+
+Apenas a compra é comunicada à tag de conversão já configurada. O valor vem do pedido aprovado e o mesmo `transaction_id` é reutilizado nas tentativas. Desde esta versão, `conversion_fired = 1` indica o retorno de processamento da tag no navegador. Essa marca não garante atribuição pelo Google Ads. Se a tag for bloqueada, o pedido pago continua disponível e a conversão pode ser tentada na reabertura do pedido ou na recuperação pela página inicial. Se o comprador nunca voltar, a venda fica registrada internamente pelo webhook, sem envio da conversão por um servidor externo.
+
+### Teste de navegador opcional
+
+Com Playwright e Chromium já instalados no ambiente de desenvolvimento, execute o comando abaixo. A suíte usa um banco temporário, intercepta as requisições no próprio processo e simula tanto o Pix quanto o retorno da tag. Não exige credenciais reais.
+
+```bash
+RUN_BROWSER_TESTS=1 python -m pytest -q tests/test_mobile_checkout.py
+```

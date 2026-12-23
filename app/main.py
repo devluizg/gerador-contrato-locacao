@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import db
+from app.checkout import checkout_response, display_status, forget_recovery, recovery_order
 from app.config import Settings, get_settings
 from app.payments import (
     create_pix_payment,
@@ -25,7 +26,7 @@ from app.payments import (
     verify_mercadopago_signature,
 )
 from app.pdf_service import DOC_TYPE_TEMPLATES, render_pdf
-from app.schemas import ContractRequest, PreviewRequest
+from app.schemas import ContractRequest, FunnelEvent, PreviewRequest
 from app.validators import (
     add_months,
     format_brl,
@@ -204,7 +205,9 @@ def create_app() -> FastAPI:
         response.headers["Content-Security-Policy"] = csp
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Referrer-Policy"] = (
+            "no-referrer" if request.url.path.startswith("/pedido/") else "strict-origin-when-cross-origin"
+        )
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
 
         if request.url.path.startswith("/api/") or request.url.path.startswith("/pedido/"):
@@ -287,6 +290,7 @@ def create_app() -> FastAPI:
         if not order:
             raise HTTPException(status_code=404, detail="Pedido não encontrado ou expirado.")
 
+        order["status"] = display_status(order)
         payload = order["payload"]
         return templates.TemplateResponse(
             request=request,
@@ -348,11 +352,47 @@ def create_app() -> FastAPI:
             context=context,
         )
 
+    @app.post("/api/funnel/events", status_code=204)
+    async def funnel_event(request: Request, body: FunnelEvent) -> Response:
+        settings = get_settings()
+        _enforce_rate_limit(request, settings, bucket="funnel", limit=60)
+        db.record_funnel_event(settings.database_path, str(body.funnel_id), body.event)
+        return Response(status_code=204)
+
+    @app.get("/api/recovery")
+    async def recover_last_order(request: Request) -> Response:
+        settings = get_settings()
+        _enforce_rate_limit(request, settings, bucket="recovery", limit=30)
+        order = recovery_order(request, settings)
+        if not order:
+            return Response(status_code=204)
+        return checkout_response(order, settings)
+
+    @app.delete("/api/recovery")
+    async def forget_last_order() -> Response:
+        response = Response(status_code=204)
+        forget_recovery(response)
+        return response
+
     @app.post("/api/orders")
     async def create_order_endpoint(request: Request, body: ContractRequest) -> JSONResponse:
         settings = get_settings()
         _enforce_rate_limit(request, settings, bucket="orders", limit=10)
 
+        payload = body.model_dump(mode="json")
+        previous = recovery_order(request, settings)
+        if previous and previous["payload"] == payload:
+            # Reenvio, inclusive depois de recarregar: nunca cobrar de novo por um PDF já pago.
+            if display_status(previous) in ("approved", "pending"):
+                return checkout_response(previous, settings)
+
+        # Este identificador serve exclusivamente para medir o funil, nunca para abrir um pedido.
+        try:
+            funnel_id = uuid.UUID(request.headers.get("x-funnel-id", ""))
+            if funnel_id.version != 4:
+                raise ValueError
+        except ValueError:
+            funnel_id = uuid.uuid4()
         order_id = str(uuid.uuid4())
         try:
             charge = await create_pix_payment(
@@ -362,6 +402,9 @@ def create_app() -> FastAPI:
             )
         except Exception as exc:
             logger.error("Erro ao gerar cobrança Pix para pedido %s", order_id[:8])
+            with suppress(Exception):
+                db.record_funnel_event(settings.database_path, str(funnel_id), "checkout_started")
+                db.record_funnel_event(settings.database_path, str(funnel_id), "pix_failed")
             raise HTTPException(
                 status_code=502,
                 detail="O serviço de pagamentos Pix oscilou temporariamente. Tente novamente em instantes.",
@@ -372,29 +415,15 @@ def create_app() -> FastAPI:
             order_id=order_id,
             amount_cents=settings.price_cents,
             payment_provider=charge.provider,
-            payload=body.model_dump(mode="json"),
+            payload=payload,
+            funnel_id=str(funnel_id),
             provider_payment_id=charge.provider_payment_id,
             pix_qr_code=charge.qr_code,
             pix_qr_code_base64=charge.qr_code_base64,
             pix_expires_at=charge.expires_at,
         )
 
-        token = order["access_token"]
-        return JSONResponse(
-            status_code=201,
-            content={
-                "token": token,
-                "order_id": order["id"],
-                "order_url": f"/pedido/{token}",
-                "status": order["status"],
-                "qr_code": order["pix_qr_code"],
-                "qr_code_base64": order["pix_qr_code_base64"],
-                "expires_at": order["pix_expires_at"],
-                "amount_brl": settings.price_brl,
-                "amount_formatted": settings.price_formatted,
-                "payment_mode": settings.payment_mode,
-            },
-        )
+        return checkout_response(order, settings, remember=True, created=True)
 
     @app.get("/api/orders/{token}/status")
     async def order_status_endpoint(request: Request, token: str) -> dict[str, Any]:
@@ -450,7 +479,7 @@ def create_app() -> FastAPI:
             }
 
         return {
-            "status": order["status"],
+            "status": display_status(order),
             "paid_at": order["paid_at"],
             "expires_at": order["pix_expires_at"],
             "order_url": f"/pedido/{token}",

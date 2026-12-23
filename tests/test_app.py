@@ -602,3 +602,167 @@ def test_google_ads_empty_or_invalid_tag_renders_nothing(
 
 
 
+
+
+def test_recover_last_pix_same_browser_and_forget(client: TestClient):
+    assert client.get("/api/recovery").status_code == 204
+    body = _valid_order_payload()
+    response = client.post("/api/orders", json=body)
+    assert response.status_code == 201
+    created = response.json()
+    cookie = response.headers["set-cookie"].lower()
+    for flag in ("httponly", "samesite=strict", "max-age=172800", "path=/api"):
+        assert flag in cookie
+    recovery = client.get("/api/recovery")
+    assert recovery.headers["cache-control"] == "private, no-store"
+    assert recovery.json()["qr_code"] == created["qr_code"]
+    assert recovery.json()["order_url"] == created["order_url"]
+    for private in (body["payer_email"], body["locador"]["documento"], body["locador"]["nome"]):
+        assert private not in recovery.text
+    assert "conversion" not in recovery.json()
+    repeated = client.post("/api/orders", json=body)
+    assert repeated.status_code == 200
+    assert repeated.json()["token"] == created["token"]
+    token = created["token"]
+    assert client.post(f"/api/orders/{token}/conversion-tracked").status_code == 403
+    client.post(f"/api/mock/orders/{token}/approve").raise_for_status()
+    assert client.get("/api/recovery").json()["status"] == "approved"
+    assert client.get("/api/recovery").json()["qr_code"] is None
+    assert client.post("/api/orders", json=body).json()["token"] == token
+    assert client.delete("/api/recovery").status_code == 204
+    assert client.get("/api/recovery").status_code == 204
+    # Esquecer o atalho local não invalida o link individual que o comprador guardou.
+    assert "Pagamento Pix confirmado" in client.get(created["order_url"]).text
+
+
+def test_recovery_is_scoped_to_browser_and_uses_last_contract(client: TestClient):
+    from uuid import uuid4
+
+    body = _valid_order_payload()
+    headers = {"X-Funnel-ID": str(uuid4())}
+    first = client.post("/api/orders", json=body, headers=headers).json()
+    client.cookies.clear()
+    assert client.get("/api/recovery", headers=headers).status_code == 204
+    client.cookies.set("lp_last_order", "desconhecido")
+    assert client.get("/api/recovery").status_code == 204
+    client.cookies.clear()
+    other = client.post("/api/orders", json=body, headers=headers).json()
+    assert first["token"] != other["token"]
+    body["imovel"]["numero"] = "902"
+    changed = client.post("/api/orders", json=body).json()
+    assert changed["token"] != other["token"]
+    assert client.get("/api/recovery").json()["token"] == changed["token"]
+
+
+def test_expired_charge_hidden_late_confirmation_and_new_charge(client: TestClient):
+    body = _valid_order_payload()
+    created = client.post("/api/orders", json=body).json()
+    token = created["token"]
+    with db.get_connection(get_settings().database_path) as conn:
+        conn.execute("UPDATE orders SET pix_expires_at = ?", (
+            (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
+        ))
+    recovered = client.get("/api/recovery").json()
+    assert recovered["status"] == "expired"
+    assert recovered["qr_code"] is None and recovered["qr_code_base64"] is None
+    assert client.get(f"/api/orders/{token}/status").json()["status"] == "expired"
+    expired_page = client.get(created["order_url"]).text
+    assert "Pix expirado" in expired_page
+    assert created["qr_code"] not in expired_page
+    new_charge = client.post("/api/orders", json=body)
+    assert new_charge.status_code == 201 and new_charge.json()["token"] != token
+    # A confirmação tardia do Pix anterior continua vinculada ao pedido correto.
+    client.post(f"/api/mock/orders/{token}/approve").raise_for_status()
+    assert client.get(f"/api/orders/{token}/status").json()["status"] == "approved"
+    assert client.get("/api/recovery").json()["status"] == "pending"
+
+
+def test_funnel_rejects_private_data_and_payment_events(client: TestClient):
+    from uuid import uuid4
+    from app.funnel import event_counts
+
+    fid = str(uuid4())
+    url = "/api/funnel/events"
+    for name in db.FUNNEL_CLIENT_EVENTS:
+        for _ in range(2):
+            assert client.post(url, json={"funnel_id": fid, "event": name}).status_code == 204
+    for name in ("payment_approved", "pix_generated", "pdf_downloaded", "pix_failed", "outro"):
+        assert client.post(url, json={"funnel_id": fid, "event": name}).status_code == 422
+    assert client.post(url, json={"funnel_id": fid, "event": "form_started",
+                                  "email": "teste@example.com"}).status_code == 422
+    assert client.post(url, json={"funnel_id": "abc", "event": "form_started"}).status_code == 422
+    created = client.post("/api/orders", json=_valid_order_payload(), headers={"X-Funnel-ID": fid}).json()
+    path = get_settings().database_path
+    assert db.get_order_by_token(path, created["token"])["funnel_id"] == fid
+    counts = event_counts(path)
+    assert all(counts[name] == 1 for name in db.FUNNEL_CLIENT_EVENTS)
+    assert counts["pix_generated"] == 1
+    assert counts["payment_approved"] == counts["pdf_downloaded"] == counts["pix_failed"] == 0
+
+
+def test_failed_pix_does_not_generate_sale(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    from app.funnel import event_counts
+
+    async def unavailable(*args, **kwargs):
+        raise RuntimeError("serviço indisponível")
+
+    monkeypatch.setattr("app.main.create_pix_payment", unavailable)
+    failed = client.post("/api/orders", json=_valid_order_payload())
+    assert failed.status_code == 502
+    assert client.get("/api/recovery").status_code == 204
+    counts = event_counts(get_settings().database_path)
+    assert counts["checkout_started"] == counts["pix_failed"] == 1
+    assert counts["payment_approved"] == counts["pix_generated"] == 0
+
+
+def test_webhook_approved_without_return_and_google_retry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from app.funnel import event_counts
+    from app.payments import PixChargeResult
+
+    db_path = str(tmp_path / "webhook.db")
+    for key, value in {
+        "DATABASE_PATH": db_path, "PAYMENT_MODE": "mercadopago", "PRICE_BRL": "19.90",
+        "GOOGLE_ADS_TAG_ID": "AW-12345", "GOOGLE_ADS_CONVERSION_LABEL": "conversion_test",
+        "MP_WEBHOOK_SECRET": "test_webhook", "SITE_URL": "https://checkout.example",
+    }.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+    rate_limiter.reset()
+    payment = {"id": "987654", "status": "approved", "transaction_amount": 19.90}
+
+    async def charge(settings, *, order_id, payer_email):
+        payment["external_reference"] = order_id
+        return PixChargeResult("mercadopago", "987654", "codigo-pix", "",
+                               (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat())
+
+    async def fetch(settings, payment_id):
+        assert payment_id == "987654"
+        return payment
+
+    monkeypatch.setattr("app.main.create_pix_payment", charge)
+    monkeypatch.setattr("app.main.fetch_mercadopago_payment", fetch)
+    try:
+        with TestClient(create_app(), base_url="https://checkout.example") as site:
+            response = site.post("/api/orders", json=_valid_order_payload())
+            assert "Secure" in response.headers["set-cookie"]
+            token = response.json()["token"]
+            sig = hmac.new(b"test_webhook", b"id:987654;request-id:req;ts:100;", hashlib.sha256).hexdigest()
+            for _ in range(2):
+                result = site.post("/api/webhooks/mercadopago?type=payment&data.id=987654",
+                                   headers={"x-signature": f"ts=100,v1={sig}", "x-request-id": "req"})
+                assert result.json()["status"] == "ok"
+            assert event_counts(db_path)["payment_approved"] == 1
+            order = db.get_order_by_token(db_path, token)
+            assert order["conversion_fired"] == 0 and order["download_count"] == 0
+            recovery = site.get("/api/recovery").json()
+            assert recovery["conversion"] == {"sendTo": "AW-12345/conversion_test",
+                                                "transactionId": "987654", "value": 19.9}
+            page = site.get(response.json()["order_url"])
+            assert page.headers["referrer-policy"] == "no-referrer"
+            assert token not in page.text.split("</head>")[0]
+            assert "send_page_view: false" in page.text
+            site.post(f"/api/orders/{token}/conversion-tracked").raise_for_status()
+            assert "conversion" not in site.get("/api/recovery").json()
+            assert event_counts(db_path)["payment_approved"] == 1
+    finally:
+        get_settings.cache_clear()

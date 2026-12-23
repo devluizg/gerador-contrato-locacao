@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/static/style.css">
   {% include "partials/google_tag.html" %}
 </head>
-<body>
+<body data-order-status="{{ order.status }}" data-order-token="{{ order.access_token }}">
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">
@@ -59,27 +59,44 @@
     </div>
     {% else %}
     <div class="card order-card pending" data-pending-token="{{ order.access_token }}">
+      {% if order.status == "expired" %}
+      <div class="status-badge pending">Pix expirado</div>
+      <h1>Confira a situação do pagamento</h1>
+      <p>Se já fez o Pix, confira a confirmação antes de gerar outro. Se não pagou, volte ao formulário para gerar um novo código.</p>
+      {% else %}
       <div class="status-badge pending">Aguardando pagamento Pix ({{ amount_formatted }})</div>
       <h1>Conclua o Pix para liberar os PDFs</h1>
-      <p>Assim que o pagamento for identificado, esta página será atualizada automaticamente.</p>
+      <p>Use o app do banco para pagar e volte a esta página. Se já pagou, confira a confirmação antes de fazer outro Pix.</p>
 
-      {% if order.pix_qr_code_base64 %}
-      <div class="pix-qr-wrapper">
-        <img src="{{ order.pix_qr_code_base64 }}" alt="QR Code Pix" width="210" height="210">
-      </div>
       {% endif %}
-
-      {% if order.pix_qr_code %}
-      <div class="pix-copy-box">
-        <label for="order-pix-code">Pix Copia e Cola</label>
-        <div class="pix-copy-row">
-          <input type="text" id="order-pix-code" value="{{ order.pix_qr_code }}" readonly>
-          <button type="button" class="btn btn-primary" id="order-copy-btn">Copiar</button>
+      <div class="pix-options">
+        <div class="pix-primary">
+          {% if order.status == "pending" and order.pix_qr_code %}
+          <div class="pix-copy-box">
+            <label for="order-pix-code">Pix Copia e Cola</label>
+            <div class="pix-copy-row">
+              <input type="text" id="order-pix-code" value="{{ order.pix_qr_code }}" readonly>
+              <button type="button" class="btn btn-cta" id="order-copy-btn">Copiar código</button>
+            </div>
+          </div>
+          {% endif %}
+          <div class="pix-status-bar" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="order-status-text">Aguardando confirmação do pagamento...</span>
+          </div>
+          <div class="pix-actions">
+            <button type="button" class="btn btn-secondary" id="order-check-btn">Já paguei</button>
+          </div>
         </div>
+        {% if order.status == "pending" and order.pix_qr_code_base64 %}
+        <div class="pix-qr-wrapper">
+          <span>Ou escaneie com outro dispositivo</span>
+          <img src="{{ order.pix_qr_code_base64 }}" alt="QR Code Pix" width="210" height="210">
+        </div>
+        {% endif %}
       </div>
-      {% endif %}
 
-      {% if settings.is_mock_payment %}
+      {% if order.status == "pending" and settings.is_mock_payment %}
       <div class="mock-box">
         <button type="button" class="btn btn-secondary" id="order-mock-approve-btn">Simular pagamento aprovado (modo teste)</button>
       </div>
@@ -102,6 +119,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js" defer></script>
+  <script src="/static/pix.js" defer></script>
 </body>
 </html>

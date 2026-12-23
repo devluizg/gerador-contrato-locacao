@@ -5,6 +5,14 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    {% if order is defined %}
+    gtag('config', '{{ settings.google_ads_id }}', {
+      page_location: location.origin + '/pedido/{{ order.status }}',
+      page_referrer: location.origin + '/',
+      send_page_view: false
+    });
+    {% else %}
     gtag('config', '{{ settings.google_ads_id }}');
+    {% endif %}
   </script>
 {% endif %}

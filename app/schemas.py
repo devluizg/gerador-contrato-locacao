@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import UUID4, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.validators import (
     only_digits,
@@ -355,3 +355,17 @@ class PreviewRequest(BaseModel):
     chave_pix: str = ""
     garantia_tipo: str = "caucao"
     valor_caucao: str = ""
+
+
+class FunnelEvent(BaseModel):
+    """Só aceita eventos de navegação. Nunca recebe dados do contrato."""
+
+    model_config = ConfigDict(extra="forbid")
+    funnel_id: UUID4
+    event: Literal[
+        "form_started",
+        "step_1_completed",
+        "step_2_completed",
+        "step_3_completed",
+        "checkout_started",
+    ]

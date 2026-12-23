@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ settings.app_name }} — Contrato de Locação Residencial + Vistoria + Recibo (Lei 8.245/91)</title>
-  <meta name="description" content="Gere em minutos seu Contrato de Locação Residencial atualizado (Lei nº 8.245/1991), Termo de Vistoria e Recibo de Aluguel em PDF A4 pronto para assinar. Pagamento único via Pix, sem cadastro.">
+  <meta name="description" content="Gere seu Contrato de Locação Residencial atualizado (Lei nº 8.245/1991), Termo de Vistoria e Recibo de Aluguel em PDF A4 pronto para assinar. Pagamento único via Pix, sem cadastro.">
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/style.css">
   {% include "partials/google_tag.html" %}
@@ -18,18 +18,40 @@
       </a>
       <span class="law-reference">
         <span>Lei nº 8.245/91</span>
-        <span>Atualizado em 2027</span>
       </span>
     </div>
   </header>
 
   <main>
+    <section id="payment-recovery" class="container payment-recovery hidden" aria-label="Recuperar pedido" tabindex="-1">
+      <p id="recovery-status" role="status">Você tem um pedido neste dispositivo.</p>
+      <div class="recovery-actions">
+        <button type="button" id="recovery-reopen" class="btn btn-cta hidden">Retomar Pix</button>
+        <a id="recovery-link" class="btn btn-secondary">Abrir pedido</a>
+        <button type="button" id="recovery-dismiss" class="link-muted-btn">Esquecer neste dispositivo</button>
+      </div>
+    </section>
+
     <section class="hero">
       <div class="container hero-inner">
         <div class="intro">
           <h1>Contrato de aluguel residencial</h1>
-          <p class="hero-sub">Preencha os dados em 2 minutos e confira a prévia. Depois do pagamento, baixe na hora o contrato, o termo de vistoria e o recibo em PDF.</p>
+          <p class="hero-sub">Confira a prévia enquanto preenche. Após o Pix, baixe o contrato, o termo de vistoria e o recibo em PDF.</p>
           <p class="price-note"><strong>{{ settings.price_formatted }} no Pix</strong> <span>Pagamento único, sem cadastro.</span></p>
+          <details class="package-example">
+            <summary>Ver exemplos dos três documentos</summary>
+            <div class="example-content">
+              <p>Trechos ilustrativos com dados fictícios</p>
+              <dl>
+                <dt>Contrato residencial</dt>
+                <dd>O aluguel mensal é de R$ 1.500,00 (mil e quinhentos reais), com vencimento todo dia 10, via Pix.</dd>
+                <dt>Vistoria inicial</dt>
+                <dd>Sala · Piso em bom estado. Pequeno risco ao lado da porta de entrada. Entrega de dois jogos de chaves.</dd>
+                <dt>Recibo mensal</dt>
+                <dd>Aluguel de R$ 1.500,00 e condomínio de R$ 250,00. Total recebido de R$ 1.750,00.</dd>
+              </dl>
+            </div>
+          </details>
         </div>
         <img class="street" src="/static/casas.svg" alt="" width="420" height="168">
       </div>
@@ -42,7 +64,7 @@
             <span id="progress-label" class="sr-only" aria-live="polite">Etapa 1 de 4 — Partes</span>
             <div class="progress-wrap">
               <nav class="stepper" aria-label="Etapas do preenchimento">
-                <button type="button" class="step-btn active" data-step="1"><span>1</span> Partes</button>
+                <button type="button" class="step-btn active" data-step="1" aria-current="step"><span>1</span> Partes</button>
                 <button type="button" class="step-btn" data-step="2"><span>2</span> Imóvel</button>
                 <button type="button" class="step-btn" data-step="3"><span>3</span> Valores</button>
                 <button type="button" class="step-btn" data-step="4"><span>4</span> Garantia</button>
@@ -60,6 +82,7 @@
           </div>
 
           <form id="contract-form" novalidate>
+            <div id="form-error-banner" class="error-banner hidden" role="alert" tabindex="-1"></div>
             <!-- ETAPA 1: PARTES (LOCADOR E LOCATÁRIO) -->
             <div class="form-step active" data-step-panel="1">
               <div class="card">
@@ -82,7 +105,7 @@
                 <div class="field-grid">
                   <div class="field full">
                     <label for="locador_nome" id="locador_nome_label">Nome completo *</label>
-                    <input type="text" id="locador_nome" name="locador.nome" autocomplete="name" required placeholder="Ex.: Maria Aparecida Silva">
+                    <input type="text" id="locador_nome" minlength="3" name="locador.nome" autocomplete="name" required placeholder="Ex.: Maria Aparecida Silva">
                   </div>
                   <div class="field">
                     <label for="locador_documento" id="locador_doc_label">CPF *</label>
@@ -112,7 +135,7 @@
                   </div>
                   <div class="field full">
                     <label for="locador_endereco">Endereço atual completo *</label>
-                    <input type="text" id="locador_endereco" name="locador.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
+                    <input type="text" id="locador_endereco" minlength="5" name="locador.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
                   </div>
                 </div>
               </div>
@@ -137,7 +160,7 @@
                 <div class="field-grid">
                   <div class="field full">
                     <label for="locatario_nome" id="locatario_nome_label">Nome completo *</label>
-                    <input type="text" id="locatario_nome" name="locatario.nome" autocomplete="name" required placeholder="Ex.: João Carlos Pereira">
+                    <input type="text" id="locatario_nome" minlength="3" name="locatario.nome" autocomplete="name" required placeholder="Ex.: João Carlos Pereira">
                   </div>
                   <div class="field">
                     <label for="locatario_documento" id="locatario_doc_label">CPF *</label>
@@ -167,7 +190,7 @@
                   </div>
                   <div class="field full">
                     <label for="locatario_endereco">Endereço atual completo *</label>
-                    <input type="text" id="locatario_endereco" name="locatario.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
+                    <input type="text" id="locatario_endereco" minlength="5" name="locatario.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
                   </div>
                 </div>
               </div>
@@ -201,7 +224,7 @@
                   </div>
                   <div class="field full">
                     <label for="imovel_logradouro">Logradouro *</label>
-                    <input type="text" id="imovel_logradouro" name="imovel.logradouro" autocomplete="address-line1" required placeholder="Rua, Avenida...">
+                    <input type="text" id="imovel_logradouro" minlength="3" name="imovel.logradouro" autocomplete="address-line1" required placeholder="Rua, Avenida...">
                   </div>
                   <div class="field">
                     <label for="imovel_numero">Número *</label>
@@ -213,11 +236,11 @@
                   </div>
                   <div class="field">
                     <label for="imovel_bairro">Bairro *</label>
-                    <input type="text" id="imovel_bairro" name="imovel.bairro" required placeholder="Ex.: Jardins">
+                    <input type="text" id="imovel_bairro" minlength="2" name="imovel.bairro" required placeholder="Ex.: Jardins">
                   </div>
                   <div class="field">
                     <label for="imovel_cidade">Cidade *</label>
-                    <input type="text" id="imovel_cidade" name="imovel.cidade" autocomplete="address-level2" required placeholder="Ex.: São Paulo">
+                    <input type="text" id="imovel_cidade" minlength="2" name="imovel.cidade" autocomplete="address-level2" required placeholder="Ex.: São Paulo">
                   </div>
                   <div class="field">
                     <label for="imovel_uf">UF *</label>
@@ -459,7 +482,7 @@
                   <div class="field-grid">
                     <div class="field full">
                       <label for="fiador_nome">Nome completo do Fiador *</label>
-                      <input type="text" id="fiador_nome" name="garantia.fiador_nome" placeholder="Nome completo">
+                      <input type="text" id="fiador_nome" required minlength="3" name="garantia.fiador_nome" placeholder="Nome completo">
                     </div>
                     <div class="field">
                       <label for="fiador_nacionalidade">Nacionalidade</label>
@@ -485,7 +508,7 @@
                     </div>
                     <div class="field">
                       <label for="fiador_cpf">CPF do Fiador *</label>
-                      <input type="text" id="fiador_cpf" name="garantia.fiador_cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00">
+                      <input type="text" id="fiador_cpf" required name="garantia.fiador_cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00">
                     </div>
                     <div class="field">
                       <label for="fiador_imovel_matricula">Matrícula do imóvel em garantia (opcional)</label>
@@ -493,7 +516,7 @@
                     </div>
                     <div class="field full">
                       <label for="fiador_endereco">Endereço completo do Fiador *</label>
-                      <input type="text" id="fiador_endereco" name="garantia.fiador_endereco" placeholder="Rua, número, bairro, cidade/UF">
+                      <input type="text" id="fiador_endereco" required minlength="5" name="garantia.fiador_endereco" placeholder="Rua, número, bairro, cidade/UF">
                     </div>
                     <div class="field">
                       <label for="fiador_conjuge_nome">Nome do cônjuge (opcional)</label>
@@ -605,8 +628,6 @@
                   </div>
                 </div>
 
-                <div id="form-error-banner" class="error-banner hidden" role="alert"></div>
-
                 <div class="step-actions checkout-actions">
                   <button type="button" class="btn btn-secondary" data-prev-step="3">← Voltar</button>
                   <button type="submit" class="btn btn-cta" id="submit-order-btn">
@@ -638,7 +659,7 @@
   <!-- BARRA FLUTUANTE MOBILE (< 1024px) -->
   <div class="mobile-sticky-bar" aria-label="Ações rápidas">
     <button type="button" class="btn btn-secondary mobile-bar-btn" id="mobile-preview-btn">Ver prévia</button>
-    <button type="button" class="btn btn-cta mobile-bar-btn" id="mobile-unlock-btn">Desbloquear PDF <span>{{ settings.price_formatted }}</span></button>
+    <button type="button" class="btn btn-cta mobile-bar-btn" id="mobile-unlock-btn"><span id="mobile-action-label">Continuar</span> <span class="mobile-price">{{ settings.price_formatted }}</span></button>
   </div>
 
   <!-- MODAL PIX -->
@@ -647,25 +668,30 @@
     <div class="modal-dialog">
       <button type="button" class="modal-close" id="pix-modal-close" aria-label="Fechar">×</button>
       <span class="payment-label">Pagamento único via Pix</span>
-      <h2 id="pix-modal-title">Escaneie o QR Code para liberar seus PDFs</h2>
-      <p class="modal-sub">Assim que o Pix for confirmado, você será redirecionado automaticamente para a página de download.</p>
-
-      <div class="pix-qr-wrapper">
-        <img id="pix-qr-image" src="" alt="QR Code Pix" width="210" height="210">
-        <div class="pix-amount-badge" id="pix-amount-label">{{ settings.price_formatted }}</div>
-      </div>
-
-      <div class="pix-copy-box">
-        <label for="pix-code-input">Pix Copia e Cola</label>
-        <div class="pix-copy-row">
-          <input type="text" id="pix-code-input" readonly>
-          <button type="button" class="btn btn-primary" id="pix-copy-btn">Copiar</button>
+      <h2 id="pix-modal-title">Pague <span id="pix-amount-label">{{ settings.price_formatted }}</span> para baixar os PDFs</h2>
+      <p class="modal-sub">Copie o código, pague no app do banco e volte aqui para baixar seus documentos.</p>
+      <div class="pix-options">
+        <div class="pix-primary">
+          <div class="pix-copy-box">
+            <label for="pix-code-input">Pix Copia e Cola</label>
+            <div class="pix-copy-row">
+              <input type="text" id="pix-code-input" readonly>
+              <button type="button" class="btn btn-cta" id="pix-copy-btn">Copiar código</button>
+            </div>
+          </div>
+          <div class="pix-status-bar" id="pix-status-bar" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="pix-status-text">Aguardando confirmação do pagamento...</span>
+          </div>
+          <div class="pix-actions">
+            <button type="button" class="btn btn-secondary" id="pix-check-btn">Já paguei</button>
+            <a id="pix-order-link">Abrir pedido</a>
+          </div>
         </div>
-      </div>
-
-      <div class="pix-status-bar" id="pix-status-bar">
-        <span class="spinner" aria-hidden="true"></span>
-        <span id="pix-status-text">Aguardando confirmação do pagamento...</span>
+        <div class="pix-qr-wrapper">
+          <span>Ou escaneie com outro dispositivo</span>
+          <img id="pix-qr-image" alt="QR Code Pix" width="210" height="210">
+        </div>
       </div>
 
       <div id="mock-approve-box" class="mock-box hidden">
@@ -688,6 +714,7 @@
     </div>
   </footer>
 
+  <script src="/static/pix.js" defer></script>
   <script src="/static/app.js" defer></script>
 </body>
 </html>
