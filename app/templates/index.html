@@ -61,13 +61,13 @@
       <div class="container workspace-grid">
         <div class="form-column">
           <div class="form-toolbar">
-            <span id="progress-label" class="sr-only" aria-live="polite">Etapa 1 de 4 — Partes</span>
+            <span id="progress-label" class="sr-only" aria-live="polite">Etapa 1 de 4 — Valores</span>
             <div class="progress-wrap">
               <nav class="stepper" aria-label="Etapas do preenchimento">
-                <button type="button" class="step-btn active" data-step="1" aria-current="step"><span>1</span> Partes</button>
+                <button type="button" class="step-btn active" data-step="1" aria-current="step"><span>1</span> Valores</button>
                 <button type="button" class="step-btn" data-step="2"><span>2</span> Imóvel</button>
-                <button type="button" class="step-btn" data-step="3"><span>3</span> Valores</button>
-                <button type="button" class="step-btn" data-step="4"><span>4</span> Garantia</button>
+                <button type="button" class="step-btn" data-step="3"><span>3</span> Garantia</button>
+                <button type="button" class="step-btn" data-step="4"><span>4</span> Partes</button>
               </nav>
               <div class="progress-track" aria-hidden="true">
                 <div class="progress-fill" id="progress-fill" style="width: 25%;"></div>
@@ -83,245 +83,12 @@
 
           <form id="contract-form" novalidate>
             <div id="form-error-banner" class="error-banner hidden" role="alert" tabindex="-1"></div>
-            <!-- ETAPA 1: PARTES (LOCADOR E LOCATÁRIO) -->
+            <!-- ETAPA 1: VALORES, PRAZO E REGRAS -->
             <div class="form-step active" data-step-panel="1">
-              <div class="card">
-                <div class="card-head card-head-row">
-                  <div>
-                    <h2>Locador</h2>
-                    <p>Proprietário do imóvel</p>
-                  </div>
-                  <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locador">
-                    <label class="seg-option">
-                      <input type="radio" name="locador.tipo_pessoa" value="PF" checked>
-                      <span>PF (CPF)</span>
-                    </label>
-                    <label class="seg-option">
-                      <input type="radio" name="locador.tipo_pessoa" value="PJ">
-                      <span>PJ (CNPJ)</span>
-                    </label>
-                  </div>
-                </div>
-                <div class="field-grid">
-                  <div class="field full">
-                    <label for="locador_nome" id="locador_nome_label">Nome completo *</label>
-                    <input type="text" id="locador_nome" minlength="3" name="locador.nome" autocomplete="name" required placeholder="Ex.: Maria Aparecida Silva">
-                  </div>
-                  <div class="field">
-                    <label for="locador_documento" id="locador_doc_label">CPF *</label>
-                    <input type="text" id="locador_documento" name="locador.documento" data-mask="cpf_cnpj" inputmode="numeric" required placeholder="000.000.000-00">
-                  </div>
-                  <div class="field" data-party-pf="locador">
-                    <label for="locador_rg">RG</label>
-                    <input type="text" id="locador_rg" name="locador.rg" placeholder="Ex.: 12.345.678-9 SSP/SP">
-                  </div>
-                  <div class="field" data-party-pf="locador">
-                    <label for="locador_nacionalidade">Nacionalidade</label>
-                    <input type="text" id="locador_nacionalidade" name="locador.nacionalidade" value="brasileiro(a)" placeholder="brasileiro(a)">
-                  </div>
-                  <div class="field" data-party-pf="locador">
-                    <label for="locador_estado_civil">Estado civil</label>
-                    <select id="locador_estado_civil" name="locador.estado_civil">
-                      <option value="solteiro(a)">Solteiro(a)</option>
-                      <option value="casado(a)">Casado(a)</option>
-                      <option value="divorciado(a)">Divorciado(a)</option>
-                      <option value="viúvo(a)">Viúvo(a)</option>
-                      <option value="união estável">União estável</option>
-                    </select>
-                  </div>
-                  <div class="field full" data-party-pf="locador">
-                    <label for="locador_profissao">Profissão</label>
-                    <input type="text" id="locador_profissao" name="locador.profissao" placeholder="Ex.: Engenheira Civil">
-                  </div>
-                  <div class="field full">
-                    <label for="locador_endereco">Endereço atual completo *</label>
-                    <input type="text" id="locador_endereco" minlength="5" name="locador.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
-                  </div>
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="card-head card-head-row">
-                  <div>
-                    <h2>Locatário</h2>
-                    <p>Inquilino do imóvel</p>
-                  </div>
-                  <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locatário">
-                    <label class="seg-option">
-                      <input type="radio" name="locatario.tipo_pessoa" value="PF" checked>
-                      <span>PF (CPF)</span>
-                    </label>
-                    <label class="seg-option">
-                      <input type="radio" name="locatario.tipo_pessoa" value="PJ">
-                      <span>PJ (CNPJ)</span>
-                    </label>
-                  </div>
-                </div>
-                <div class="field-grid">
-                  <div class="field full">
-                    <label for="locatario_nome" id="locatario_nome_label">Nome completo *</label>
-                    <input type="text" id="locatario_nome" minlength="3" name="locatario.nome" autocomplete="name" required placeholder="Ex.: João Carlos Pereira">
-                  </div>
-                  <div class="field">
-                    <label for="locatario_documento" id="locatario_doc_label">CPF *</label>
-                    <input type="text" id="locatario_documento" name="locatario.documento" data-mask="cpf_cnpj" inputmode="numeric" required placeholder="000.000.000-00">
-                  </div>
-                  <div class="field" data-party-pf="locatario">
-                    <label for="locatario_rg">RG</label>
-                    <input type="text" id="locatario_rg" name="locatario.rg" placeholder="Ex.: 98.765.432-1 SSP/SP">
-                  </div>
-                  <div class="field" data-party-pf="locatario">
-                    <label for="locatario_nacionalidade">Nacionalidade</label>
-                    <input type="text" id="locatario_nacionalidade" name="locatario.nacionalidade" value="brasileiro(a)" placeholder="brasileiro(a)">
-                  </div>
-                  <div class="field" data-party-pf="locatario">
-                    <label for="locatario_estado_civil">Estado civil</label>
-                    <select id="locatario_estado_civil" name="locatario.estado_civil">
-                      <option value="solteiro(a)">Solteiro(a)</option>
-                      <option value="casado(a)">Casado(a)</option>
-                      <option value="divorciado(a)">Divorciado(a)</option>
-                      <option value="viúvo(a)">Viúvo(a)</option>
-                      <option value="união estável">União estável</option>
-                    </select>
-                  </div>
-                  <div class="field full" data-party-pf="locatario">
-                    <label for="locatario_profissao">Profissão</label>
-                    <input type="text" id="locatario_profissao" name="locatario.profissao" placeholder="Ex.: Analista de Sistemas">
-                  </div>
-                  <div class="field full">
-                    <label for="locatario_endereco">Endereço atual completo *</label>
-                    <input type="text" id="locatario_endereco" minlength="5" name="locatario.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
-                  </div>
-                </div>
-              </div>
-
-              <div class="step-actions step-actions-end">
-                <button type="button" class="btn btn-primary" data-next-step="2">Avançar para Imóvel →</button>
-              </div>
-            </div>
-
-            <!-- ETAPA 2: IMÓVEL -->
-            <div class="form-step" data-step-panel="2">
-              <div class="card">
-                <div class="card-head">
-                  <h2>Dados do imóvel</h2>
-                  <p>Informe o CEP para preencher o endereço automaticamente ou digite manualmente.</p>
-                </div>
-                <div class="field-grid">
-                  <div class="field">
-                    <label for="imovel_tipo">Tipo de imóvel *</label>
-                    <select id="imovel_tipo" name="imovel.tipo_imovel">
-                      <option value="Apartamento">Apartamento</option>
-                      <option value="Casa">Casa</option>
-                      <option value="Kitnet/Studio">Kitnet/Studio</option>
-                      <option value="Sobrado">Sobrado</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="imovel_cep">CEP *</label>
-                    <input type="text" id="imovel_cep" name="imovel.cep" data-mask="cep" inputmode="numeric" autocomplete="postal-code" required placeholder="00000-000">
-                    <small class="hint" id="cep-status">Busca automática via ViaCEP (opcional).</small>
-                  </div>
-                  <div class="field full">
-                    <label for="imovel_logradouro">Logradouro *</label>
-                    <input type="text" id="imovel_logradouro" minlength="3" name="imovel.logradouro" autocomplete="address-line1" required placeholder="Rua, Avenida...">
-                  </div>
-                  <div class="field">
-                    <label for="imovel_numero">Número *</label>
-                    <input type="text" id="imovel_numero" name="imovel.numero" required placeholder="Ex.: 450">
-                  </div>
-                  <div class="field">
-                    <label for="imovel_complemento">Complemento</label>
-                    <input type="text" id="imovel_complemento" name="imovel.complemento" autocomplete="address-line2" placeholder="Ex.: Apto 82, Bloco B">
-                  </div>
-                  <div class="field">
-                    <label for="imovel_bairro">Bairro *</label>
-                    <input type="text" id="imovel_bairro" minlength="2" name="imovel.bairro" required placeholder="Ex.: Jardins">
-                  </div>
-                  <div class="field">
-                    <label for="imovel_cidade">Cidade *</label>
-                    <input type="text" id="imovel_cidade" minlength="2" name="imovel.cidade" autocomplete="address-level2" required placeholder="Ex.: São Paulo">
-                  </div>
-                  <div class="field">
-                    <label for="imovel_uf">UF *</label>
-                    <select id="imovel_uf" name="imovel.uf" autocomplete="address-level1" required>
-                      <option value="">Selecione</option>
-                      <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
-                      <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
-                      <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
-                      <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
-                      <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
-                      <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
-                      <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
-                      <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
-                      <option value="SP" selected>SP</option><option value="SE">SE</option><option value="TO">TO</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="imovel_matricula">Matrícula / Registro (opcional)</label>
-                    <input type="text" id="imovel_matricula" name="imovel.matricula" placeholder="Ex.: Matrícula 45.821 — 4º CRI">
-                  </div>
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="card-head">
-                  <h2>Características e regras do imóvel</h2>
-                  <p>Defina garagem, mobília e política para animais de estimação.</p>
-                </div>
-                <div class="field-grid">
-                  <div class="field">
-                    <label for="imovel_tem_garagem">Vaga de garagem</label>
-                    <select id="imovel_tem_garagem" name="imovel.tem_garagem">
-                      <option value="false">Não</option>
-                      <option value="true">Sim</option>
-                    </select>
-                  </div>
-                  <div class="field hidden" id="garagem-desc-wrapper">
-                    <label for="imovel_vaga_descricao">Descrição curta da vaga (opcional)</label>
-                    <input type="text" id="imovel_vaga_descricao" name="imovel.vaga_garagem_descricao" placeholder="Ex.: 1 vaga coberta nº 14">
-                  </div>
-
-                  <div class="field full">
-                    <label for="imovel_mobilia_tipo">Mobília</label>
-                    <select id="imovel_mobilia_tipo" name="imovel.mobilia_tipo">
-                      <option value="Não mobiliado" selected>Não mobiliado</option>
-                      <option value="Semimobiliado">Semimobiliado</option>
-                      <option value="Mobiliado">Mobiliado</option>
-                    </select>
-                  </div>
-                  <div class="field full hidden" id="mobilia-wrapper">
-                    <label for="imovel_descricao_mobilia">Itens principais (opcional)</label>
-                    <textarea id="imovel_descricao_mobilia" name="imovel.descricao_mobilia" rows="2" placeholder="Ex.: Armários planejados na cozinha e dormitório, fogão cooktop e geladeira."></textarea>
-                  </div>
-
-                  <div class="field">
-                    <label for="imovel_pets_politica">Animais de estimação</label>
-                    <select id="imovel_pets_politica" name="imovel.pets_politica">
-                      <option value="Permitido">Permitido</option>
-                      <option value="Permitido com regras" selected>Permitido com regras</option>
-                      <option value="Não permitido">Não permitido</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="imovel_pets_observacao">Observação sobre pets (opcional)</label>
-                    <input type="text" id="imovel_pets_observacao" name="imovel.pets_observacao" placeholder="Ex.: Pequeno porte, conforme regimento">
-                  </div>
-                </div>
-              </div>
-
-              <div class="step-actions">
-                <button type="button" class="btn btn-secondary" data-prev-step="1">← Voltar</button>
-                <button type="button" class="btn btn-primary" data-next-step="3">Avançar para Valores →</button>
-              </div>
-            </div>
-
-            <!-- ETAPA 3: VALORES, PRAZO E REGRAS -->
-            <div class="form-step" data-step-panel="3">
               <div class="card">
                 <div class="card-head">
                   <h2>Valores, prazo e pagamento</h2>
-                  <p>Valor por extenso e data final são calculados automaticamente.</p>
+                  <p>Comece pelo valor do aluguel e prazo — a prévia do contrato atualiza na hora.</p>
                 </div>
                 <div class="field-grid">
                   <div class="field full">
@@ -416,14 +183,129 @@
                 </div>
               </div>
 
-              <div class="step-actions">
-                <button type="button" class="btn btn-secondary" data-prev-step="2">← Voltar</button>
-                <button type="button" class="btn btn-primary" data-next-step="4">Avançar para Garantia e Vistoria →</button>
+              <div class="step-actions step-actions-end">
+                <button type="button" class="btn btn-primary" data-next-step="2">Avançar para Imóvel →</button>
               </div>
             </div>
 
-            <!-- ETAPA 4: GARANTIA (ART. 37) E VISTORIA -->
-            <div class="form-step" data-step-panel="4">
+            <!-- ETAPA 2: IMÓVEL -->
+            <div class="form-step" data-step-panel="2">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Dados do imóvel</h2>
+                  <p>Informe o CEP para preencher o endereço automaticamente ou digite manualmente.</p>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="imovel_tipo">Tipo de imóvel *</label>
+                    <select id="imovel_tipo" name="imovel.tipo_imovel">
+                      <option value="Apartamento">Apartamento</option>
+                      <option value="Casa">Casa</option>
+                      <option value="Kitnet/Studio">Kitnet/Studio</option>
+                      <option value="Sobrado">Sobrado</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="imovel_cep">CEP *</label>
+                    <input type="text" id="imovel_cep" name="imovel.cep" data-mask="cep" inputmode="numeric" autocomplete="postal-code" required placeholder="00000-000">
+                    <small class="hint" id="cep-status">Digite os 8 dígitos para preencher o endereço automaticamente.</small>
+                  </div>
+                  <div class="field full">
+                    <label for="imovel_logradouro">Logradouro *</label>
+                    <input type="text" id="imovel_logradouro" minlength="3" name="imovel.logradouro" autocomplete="address-line1" required placeholder="Rua, Avenida...">
+                  </div>
+                  <div class="field">
+                    <label for="imovel_numero">Número *</label>
+                    <input type="text" id="imovel_numero" name="imovel.numero" required placeholder="Ex.: 450">
+                  </div>
+                  <div class="field">
+                    <label for="imovel_complemento">Complemento</label>
+                    <input type="text" id="imovel_complemento" name="imovel.complemento" autocomplete="address-line2" placeholder="Ex.: Apto 82, Bloco B">
+                  </div>
+                  <div class="field">
+                    <label for="imovel_bairro">Bairro *</label>
+                    <input type="text" id="imovel_bairro" minlength="2" name="imovel.bairro" required placeholder="Ex.: Jardins">
+                  </div>
+                  <div class="field">
+                    <label for="imovel_cidade">Cidade *</label>
+                    <input type="text" id="imovel_cidade" minlength="2" name="imovel.cidade" autocomplete="address-level2" required placeholder="Ex.: São Paulo">
+                  </div>
+                  <div class="field">
+                    <label for="imovel_uf">UF *</label>
+                    <select id="imovel_uf" name="imovel.uf" autocomplete="address-level1" required>
+                      <option value="">Selecione</option>
+                      <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                      <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                      <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                      <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                      <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                      <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                      <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                      <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                      <option value="SP" selected>SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="imovel_matricula">Matrícula / Registro (opcional)</label>
+                    <input type="text" id="imovel_matricula" name="imovel.matricula" placeholder="Ex.: Matrícula 45.821">
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Características e regras do imóvel</h2>
+                  <p>Defina garagem, mobília e política para animais de estimação.</p>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="imovel_tem_garagem">Vaga de garagem</label>
+                    <select id="imovel_tem_garagem" name="imovel.tem_garagem">
+                      <option value="false">Não</option>
+                      <option value="true">Sim</option>
+                    </select>
+                  </div>
+                  <div class="field hidden" id="garagem-desc-wrapper">
+                    <label for="imovel_vaga_descricao">Descrição curta da vaga (opcional)</label>
+                    <input type="text" id="imovel_vaga_descricao" name="imovel.vaga_garagem_descricao" placeholder="Ex.: 1 vaga coberta nº 14">
+                  </div>
+
+                  <div class="field full">
+                    <label for="imovel_mobilia_tipo">Mobília</label>
+                    <select id="imovel_mobilia_tipo" name="imovel.mobilia_tipo">
+                      <option value="Não mobiliado" selected>Não mobiliado</option>
+                      <option value="Semimobiliado">Semimobiliado</option>
+                      <option value="Mobiliado">Mobiliado</option>
+                    </select>
+                  </div>
+                  <div class="field full hidden" id="mobilia-wrapper">
+                    <label for="imovel_descricao_mobilia">Itens principais (opcional)</label>
+                    <textarea id="imovel_descricao_mobilia" name="imovel.descricao_mobilia" rows="2" placeholder="Ex.: Armários planejados na cozinha e dormitório, fogão cooktop e geladeira."></textarea>
+                  </div>
+
+                  <div class="field">
+                    <label for="imovel_pets_politica">Animais de estimação</label>
+                    <select id="imovel_pets_politica" name="imovel.pets_politica">
+                      <option value="Permitido">Permitido</option>
+                      <option value="Permitido com regras" selected>Permitido com regras</option>
+                      <option value="Não permitido">Não permitido</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="imovel_pets_observacao">Observação sobre pets (opcional)</label>
+                    <input type="text" id="imovel_pets_observacao" name="imovel.pets_observacao" placeholder="Ex.: Pequeno porte, conforme regimento">
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-actions">
+                <button type="button" class="btn btn-secondary" data-prev-step="1">← Voltar</button>
+                <button type="button" class="btn btn-primary" data-next-step="3">Avançar para Garantia e Vistoria →</button>
+              </div>
+            </div>
+
+            <!-- ETAPA 3: GARANTIA (ART. 37) E VISTORIA -->
+            <div class="form-step" data-step-panel="3">
               <div class="card">
                 <div class="card-head">
                   <h2>Garantia locatícia</h2>
@@ -602,6 +484,124 @@
                 </div>
               </div>
 
+              <div class="step-actions">
+                <button type="button" class="btn btn-secondary" data-prev-step="2">← Voltar</button>
+                <button type="button" class="btn btn-primary" data-next-step="4">Avançar para Partes e Pix →</button>
+              </div>
+            </div>
+
+            <!-- ETAPA 4: PARTES (LOCADOR E LOCATÁRIO) E PAGAMENTO -->
+            <div class="form-step" data-step-panel="4">
+              <div class="card">
+                <div class="card-head card-head-row">
+                  <div>
+                    <h2>Locador</h2>
+                    <p>Proprietário do imóvel</p>
+                  </div>
+                  <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locador">
+                    <label class="seg-option">
+                      <input type="radio" name="locador.tipo_pessoa" value="PF" checked>
+                      <span>PF (CPF)</span>
+                    </label>
+                    <label class="seg-option">
+                      <input type="radio" name="locador.tipo_pessoa" value="PJ">
+                      <span>PJ (CNPJ)</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field full">
+                    <label for="locador_nome" id="locador_nome_label">Nome completo *</label>
+                    <input type="text" id="locador_nome" minlength="3" name="locador.nome" autocomplete="name" required placeholder="Ex.: Maria Aparecida Silva">
+                  </div>
+                  <div class="field">
+                    <label for="locador_documento" id="locador_doc_label">CPF *</label>
+                    <input type="text" id="locador_documento" name="locador.documento" data-mask="cpf_cnpj" inputmode="numeric" required placeholder="000.000.000-00">
+                  </div>
+                  <div class="field" data-party-pf="locador">
+                    <label for="locador_rg">RG</label>
+                    <input type="text" id="locador_rg" name="locador.rg" placeholder="Ex.: 12.345.678-9 SSP/SP">
+                  </div>
+                  <div class="field" data-party-pf="locador">
+                    <label for="locador_nacionalidade">Nacionalidade</label>
+                    <input type="text" id="locador_nacionalidade" name="locador.nacionalidade" value="brasileiro(a)" placeholder="brasileiro(a)">
+                  </div>
+                  <div class="field" data-party-pf="locador">
+                    <label for="locador_estado_civil">Estado civil</label>
+                    <select id="locador_estado_civil" name="locador.estado_civil">
+                      <option value="solteiro(a)">Solteiro(a)</option>
+                      <option value="casado(a)">Casado(a)</option>
+                      <option value="divorciado(a)">Divorciado(a)</option>
+                      <option value="viúvo(a)">Viúvo(a)</option>
+                      <option value="união estável">União estável</option>
+                    </select>
+                  </div>
+                  <div class="field full" data-party-pf="locador">
+                    <label for="locador_profissao">Profissão</label>
+                    <input type="text" id="locador_profissao" name="locador.profissao" placeholder="Ex.: Engenheira Civil">
+                  </div>
+                  <div class="field full">
+                    <label for="locador_endereco">Endereço atual completo *</label>
+                    <input type="text" id="locador_endereco" minlength="5" name="locador.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head card-head-row">
+                  <div>
+                    <h2>Locatário</h2>
+                    <p>Inquilino do imóvel</p>
+                  </div>
+                  <div class="segmented" role="radiogroup" aria-label="Tipo de pessoa do Locatário">
+                    <label class="seg-option">
+                      <input type="radio" name="locatario.tipo_pessoa" value="PF" checked>
+                      <span>PF (CPF)</span>
+                    </label>
+                    <label class="seg-option">
+                      <input type="radio" name="locatario.tipo_pessoa" value="PJ">
+                      <span>PJ (CNPJ)</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field full">
+                    <label for="locatario_nome" id="locatario_nome_label">Nome completo *</label>
+                    <input type="text" id="locatario_nome" minlength="3" name="locatario.nome" autocomplete="name" required placeholder="Ex.: João Carlos Pereira">
+                  </div>
+                  <div class="field">
+                    <label for="locatario_documento" id="locatario_doc_label">CPF *</label>
+                    <input type="text" id="locatario_documento" name="locatario.documento" data-mask="cpf_cnpj" inputmode="numeric" required placeholder="000.000.000-00">
+                  </div>
+                  <div class="field" data-party-pf="locatario">
+                    <label for="locatario_rg">RG</label>
+                    <input type="text" id="locatario_rg" name="locatario.rg" placeholder="Ex.: 98.765.432-1 SSP/SP">
+                  </div>
+                  <div class="field" data-party-pf="locatario">
+                    <label for="locatario_nacionalidade">Nacionalidade</label>
+                    <input type="text" id="locatario_nacionalidade" name="locatario.nacionalidade" value="brasileiro(a)" placeholder="brasileiro(a)">
+                  </div>
+                  <div class="field" data-party-pf="locatario">
+                    <label for="locatario_estado_civil">Estado civil</label>
+                    <select id="locatario_estado_civil" name="locatario.estado_civil">
+                      <option value="solteiro(a)">Solteiro(a)</option>
+                      <option value="casado(a)">Casado(a)</option>
+                      <option value="divorciado(a)">Divorciado(a)</option>
+                      <option value="viúvo(a)">Viúvo(a)</option>
+                      <option value="união estável">União estável</option>
+                    </select>
+                  </div>
+                  <div class="field full" data-party-pf="locatario">
+                    <label for="locatario_profissao">Profissão</label>
+                    <input type="text" id="locatario_profissao" name="locatario.profissao" placeholder="Ex.: Analista de Sistemas">
+                  </div>
+                  <div class="field full">
+                    <label for="locatario_endereco">Endereço atual completo *</label>
+                    <input type="text" id="locatario_endereco" minlength="5" name="locatario.endereco" autocomplete="street-address" required placeholder="Rua, número, complemento, bairro, cidade/UF">
+                  </div>
+                </div>
+              </div>
+
               <div class="checkout-card">
                 <div class="checkout-summary">
                   <div>
@@ -652,6 +652,30 @@
             </div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="Dúvidas frequentes">
+      <div class="container">
+        <h2>Dúvidas frequentes</h2>
+        <div class="faq-grid">
+          <details class="faq-item">
+            <summary>O contrato tem validade jurídica sem ir ao cartório?</summary>
+            <p>Sim. Pela Lei do Inquilinato (Lei nº 8.245/1991) e pelo Código Civil, o contrato de locação residencial tem validade com a assinatura das partes, sem obrigação de cartório. Você pode imprimir e assinar ou usar assinatura eletrônica (como o Gov.br).</p>
+          </details>
+          <details class="faq-item">
+            <summary>O que está incluído no pacote de {{ settings.price_formatted }}?</summary>
+            <p>Você recebe 3 documentos em PDF A4 prontos para assinar: o Contrato de Locação Residencial personalizado, o Termo de Vistoria inicial e o Recibo de Aluguel — pagamento único via Pix, sem cadastro e sem mensalidades.</p>
+          </details>
+          <details class="faq-item">
+            <summary>E se eu errar algum dado depois de gerar o PDF?</summary>
+            <p>Você confere toda a prévia em tempo real antes de pagar. Se notar algum erro após o pagamento, basta responder pelo e-mail de suporte informando o código do pedido para corrigirmos sem custo adicional.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Meus dados (CPF e endereço) ficam seguros?</summary>
+            <p>Sim. Os dados informados são usados exclusivamente para montar seus arquivos PDF e ficam disponíveis no seu link de download por até {{ settings.lgpd_retention_days }} dias, sendo removidos automaticamente conforme a LGPD.</p>
+          </details>
+        </div>
       </div>
     </section>
   </main>

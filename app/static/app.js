@@ -159,10 +159,10 @@
   const submitBtn = document.getElementById("submit-order-btn");
 
   const STEP_TITLES = {
-    1: "Etapa 1 de 4 — Partes",
+    1: "Etapa 1 de 4 — Valores e Prazo",
     2: "Etapa 2 de 4 — Imóvel",
-    3: "Etapa 3 de 4 — Valores, Prazo e Regras",
-    4: "Etapa 4 de 4 — Garantia e Vistoria",
+    3: "Etapa 3 de 4 — Garantia e Vistoria",
+    4: "Etapa 4 de 4 — Partes e Pix",
   };
 
   let currentStep = 1;
@@ -378,12 +378,7 @@
     }
   }
 
-  aluguelInput.addEventListener("input", updateCalculatedHelpers);
-  caucaoInput.addEventListener("input", updateCalculatedHelpers);
-  prazoInput.addEventListener("input", updateCalculatedHelpers);
-  dataInicioInput.addEventListener("change", updateCalculatedHelpers);
-
-  // Máscaras
+  // Máscaras (registradas antes dos cálculos ao vivo para formatar antes do parse)
   form.querySelectorAll("[data-mask]").forEach(function (el) {
     el.addEventListener("input", function () {
       const m = el.dataset.mask;
@@ -399,6 +394,11 @@
       }
     });
   });
+
+  aluguelInput.addEventListener("input", updateCalculatedHelpers);
+  caucaoInput.addEventListener("input", updateCalculatedHelpers);
+  prazoInput.addEventListener("input", updateCalculatedHelpers);
+  dataInicioInput.addEventListener("change", updateCalculatedHelpers);
 
   // Os erros acompanham os campos, mesmo quando a etapa anterior precisa ser revista.
   function clearFieldError(el) {
@@ -493,7 +493,7 @@
   }
 
   stepBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () { advanceTo(Number(btn.dataset.step)); });
+    btn.addEventListener("click", function () { showStep(Number(btn.dataset.step)); });
   });
   document.querySelectorAll("[data-next-step]").forEach(function (btn) {
     btn.addEventListener("click", function () { advanceTo(Number(btn.dataset.nextStep)); });

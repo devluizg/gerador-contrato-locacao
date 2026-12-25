@@ -87,23 +87,28 @@ def test_pix_mobile(site, width, height):
         pw.expect(cta).to_contain_text("Continuar")
         cta.click()
         pw.expect(page.locator("#form-error-banner")).to_be_in_viewport()
-        pw.expect(page.locator("#locador_nome")).to_be_focused()
-        pw.expect(page.locator("#locador_nome-error")).to_be_visible()
+        pw.expect(page.locator("#valor_aluguel")).to_be_focused()
+        pw.expect(page.locator("#valor_aluguel-error")).to_be_visible()
 
         for fields in [
-            {"locador_nome": "Teste Locador", "locador_documento": "52998224725",
-             "locador_endereco": "Rua A, 11", "locatario_nome": "Teste Locatario",
-             "locatario_documento": "11144477735", "locatario_endereco": "Rua B, 22"},
+            {"valor_aluguel": "250000"},
             {"imovel_cep": "01415000", "imovel_logradouro": "Rua Teste", "imovel_numero": "20",
              "imovel_bairro": "Exemplo", "imovel_cidade": "São Paulo"},
-            {"valor_aluguel": "250000"},
+            {},
         ]:
             for field, value in fields.items():
                 page.locator("#" + field).fill(value)
             if "imovel_cep" in fields:
                 page.locator("#imovel_uf").select_option("SP")
+            if not fields:
+                page.locator('[name="garantia.tipo"][value="sem_garantia"]').evaluate("el=>el.click()")
             cta.click()
-        page.locator('[name="garantia.tipo"][value="sem_garantia"]').evaluate("el=>el.click()")
+        for field, value in {
+            "locador_nome": "Teste Locador", "locador_documento": "52998224725",
+            "locador_endereco": "Rua A, 11", "locatario_nome": "Teste Locatario",
+            "locatario_documento": "11144477735", "locatario_endereco": "Rua B, 22",
+        }.items():
+            page.locator("#" + field).fill(value)
         page.locator("#payer_email").fill("teste@example.com")
         page.locator("#accepted_terms").check()
         cta.click()
